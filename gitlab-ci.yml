@@ -16,4 +16,4 @@ enforce-main-source:
       echo "Source: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  Target: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
       exit 1
     fi
-    echo "✅ dev → main rule satisfied."
+    echo "✅ dev → main rule satisfied"
