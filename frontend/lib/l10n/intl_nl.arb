@@ -1,0 +1,17 @@
+{
+  "@@locale": "nl",
+
+  "homeTitle": "Dit is het startscherm",
+  "scoreText": "{score} Punten",
+  "resetButton": "Score resetten",
+  "homeTab": "Home",
+  "challengesTab": "Uitdagingen",
+  "otherUsersTab": "Andere gebruikers",
+
+  "@scoreText": {
+    "description": "Text showing the user's score",
+    "placeholders": {
+      "score": {}
+    }
+  }
+}

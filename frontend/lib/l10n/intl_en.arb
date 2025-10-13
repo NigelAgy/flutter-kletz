@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "homeTitle": "This should be the Homescreen",
+  "scoreText": "{score} Points",
+  "resetButton": "Reset Score",
+  "homeTab": "Home",
+  "challengesTab": "Challenges",
+  "otherUsersTab": "Other Users",
+
+  "@scoreText": {
+    "description": "Text showing the user's score",
+    "placeholders": {
+      "score": {}
+    }
+  }
+}

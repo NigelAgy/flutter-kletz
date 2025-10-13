@@ -1,58 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'home_screen.dart';
 import 'other_users_screen.dart';
+import '../generated/l10n.dart';
+import '../viewModels/general_state.dart';
 
-class MainNavigationScreen extends StatefulWidget {
-
+class MainNavigationScreen extends StatelessWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
 
   @override
-  State<MainNavigationScreen> createState() => _NavigationState();
-}
+  Widget build(BuildContext context) {
+    final state = Provider.of<GeneralState>(context);
+    final loc = S.of(context);
 
-// 2️⃣ Define the State class
-class _NavigationState extends State<MainNavigationScreen> {
-  // 3️⃣ Add any state variables here
+    final List<String> titles = <String>[
+      loc.homeTab,
+      loc.challengesTab,
+      loc.otherUsersTab,
+    ];
 
-  int currentIndex = 0; //pointer for index of start screen
-  final screens = [
-    HomeScreen(),
-    ChallengesScreen(),
-    OtherUsersScreen()
-  ]; //list of screens index 0 = home, etc add more
+    final List<Widget> screens = <Widget>[
+       HomeScreen(),
+       ChallengesScreen(),
+       OtherUsersScreen(),
+    ];
 
-  AppBar getAppBar(int index) { // list of appbars corresponding to index (match appbar index to the screen it belongs)
-    switch(index) {
-      case 0: return AppBar(title: Text("Home page", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),), backgroundColor: Color(0xFF842679),);
-      case 1: return AppBar(title: Text("Challenges page", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),), backgroundColor: Color(0xFF842679),);
-      case 2: return AppBar(title: Text("Find Other Users", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),), backgroundColor: Color(0xFF842679),);
-      default: return AppBar(title: Text('Default'));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) { //Main widget, put something in here if all screens should have it.
     return Scaffold(
-      appBar: getAppBar(currentIndex),
-
-      // Body shows the screen corresponding to the current index
-      body: screens[currentIndex],
-
-      // BottomNavigationBar lets the user pick the index
+      appBar: AppBar(
+        title: Text(
+          titles[state.currentIndex],
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+          ),
+        ),
+        backgroundColor: const Color(0xFF842679),
+        actions: <Widget>[
+          IconButton(
+            icon: state.languageIcon,
+            onPressed: () {
+              state.toggleLocale();
+            },
+          ),
+        ],
+      ),
+      body: screens[state.currentIndex],
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        selectedItemColor: Colors.purple,   // active tab color
-        unselectedItemColor: Colors.grey,   // inactive tabs
-        onTap: (index) {
-          setState(() {
-            currentIndex = index; // update the active screen
-          });
+        currentIndex: state.currentIndex,
+        selectedItemColor: Colors.purple,
+        unselectedItemColor: Colors.grey,
+        onTap: (int index) {
+          state.setCurrentIndex(index);
         },
-        items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.emoji_events), label: 'Challenges Page'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Other Users'),
+        items: <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.home),
+            label: titles[0],
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.emoji_events),
+            label: titles[1],
+          ),
+          BottomNavigationBarItem(
+            icon: const Icon(Icons.person),
+            label: titles[2],
+          ),
         ],
       ),
     );
