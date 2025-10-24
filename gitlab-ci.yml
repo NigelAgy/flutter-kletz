@@ -1,0 +1,19 @@
+stages: [guard]
+
+# Minimal image to run shell script
+image: alpine:3.19
+
+# Guard job: block any MR into main unless the source branch is 'dev'
+enforce-main-source:
+  stage: guard
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      when: on_success
+    - when: never
+  script: |
+    if [ "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" != "dev" ]; then
+      echo "❌ Only merges from 'dev' into 'main' are allowed."
+      echo "Source: $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME  Target: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+      exit 1
+    fi
+    echo "✅ dev → main rule satisfied."
