@@ -15,6 +15,7 @@ You can check your versions:
 ```
 node -v
 npm -v
+psql --version
 docker --version
 ```
 
