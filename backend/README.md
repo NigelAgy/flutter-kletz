@@ -8,12 +8,14 @@ This folder contains the Node.js + TypeScript backend for the Creative Code proj
 - **npm** (comes with Node)
 - **PostgreSQL** (v16 recommended)
 - **PostGIS** extension
+- **Docker** (for running MinIO locally)
 
 You can check your versions:
 
 ```
 node -v
 npm -v
+docker --version
 ```
 
 ## Local Database setup
@@ -60,6 +62,38 @@ GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO app_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO app_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO app_user;
 ```
+
+## Local MinIO setup (object storage)
+
+MinIO is an S3-compatible object storage service used in this project to store files. Running it locally via docker is
+recommended.
+
+First create a **data folder** to persist MinIO data outside the container
+Linux/macOS:
+
+```
+mkdir ~/minio-data
+```
+
+Windows (Powershell):
+
+```
+mkdir C:\minio-data
+```
+
+Run the MinIO container with the following:
+
+```
+docker run -p 9000:9000 -p 9001:9001 --name minio \
+  -e MINIO_ROOT_USER=minioadmin \
+  -e MINIO_ROOT_PASSWORD=minioadmin \
+  -v ~/minio-data:/data \
+  -d minio/minio server /data --console-address ":9001"
+```
+
+**Windows note:** replace ~/minio-data with your Windows path, e.g., C:\minio-data.
+
+You can now access MinIO on http://127.0.0.1:9001 with your login credentials
 
 ## Run the app
 
