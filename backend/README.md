@@ -4,11 +4,11 @@ This folder contains the Node.js + TypeScript backend for the Creative Code proj
 
 ## Requirements
 
-- **Node.js** (v22.20.0 LTS recommended)
-- **npm** (comes with Node)
-- **PostgreSQL** (v16 recommended)
+- **Node.js**
+- **npm**
+- **PostgreSQL**
 - **PostGIS** extension
-- **Docker** (for running MinIO locally)
+- **Docker**
 
 You can check your versions:
 
@@ -98,14 +98,7 @@ You can now access MinIO on http://127.0.0.1:9001 with your login credentials
 
 ## Run the app
 
-Clone the repo and cd into backend (if not already done)
-
-```
-git clone git@gitlab.fdmci.hva.nl:studio/social-impact-apps/onderwijs/projects/2025-2026-semester-1/lectoraat-marco/creative_code.git
-cd creative_code/backend
-```
-
-Then install dependencies and run the app
+Install dependencies and run the app
 
 ```
 npm install
