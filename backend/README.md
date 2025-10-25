@@ -70,6 +70,7 @@ MinIO is an S3-compatible object storage service used in this project to store f
 recommended.
 
 First create a **data folder** to persist MinIO data outside the container
+
 Linux/macOS:
 
 ```
