@@ -148,3 +148,8 @@ pnpm-debug.log*
 .idea/
 .DS_Store
 
+# SSL certs
+*.pem
+*.key
+*.crt
+*.csr
