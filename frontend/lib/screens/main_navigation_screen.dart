@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/bluetooth_screen.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
-import 'home_screen.dart';
 import 'other_users_screen.dart';
 import '../generated/l10n.dart';
 import '../viewModels/general_state.dart';
@@ -11,7 +11,7 @@ class MainNavigationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = Provider.of<GeneralState>(context);
+    final state = Provider.of<GeneralState>(context); // State of the whole app : general_state.dart
     final loc = S.of(context);
 
     final List<String> titles = <String>[
@@ -21,7 +21,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-       HomeScreen(),
+       BluetoothScreen(),
        ChallengesScreen(),
        OtherUsersScreen(),
     ];
