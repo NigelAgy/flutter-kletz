@@ -1,22 +1,22 @@
-const express = require("express");
+import express, { Request, Response } from "express";
 const dotenv = require("dotenv").config();
 const https = require("https");
 const fs = require("fs");
 const path = require("path");
-
-const app = express();
 const morgan = require("morgan");
 const port = process.env.PORT || 4500;
 
+const app = express();
+
 app.use(morgan("dev"));
 
-app.get("/", (req: any, res: any) => {
-  res.send("basic express app with https server");
+app.get("/", (req: Request, res: Response) => {
+  res.send("home url");
 });
 
 const options = {
-  key: fs.readFileSync(path.join(__dirname, "localhost-key.pem")),
-  cert: fs.readFileSync(path.join(__dirname, "localhost.pem")),
+  key: fs.readFileSync(path.join(__dirname, "/../cert/localhost-key.pem")),
+  cert: fs.readFileSync(path.join(__dirname, "/../cert/localhost.pem")),
 };
 
 const server = https.createServer(options, app);
