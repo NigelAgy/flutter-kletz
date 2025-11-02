@@ -1,4 +1,6 @@
 import express, { Request, Response } from "express";
+import authRoutes from "./routes/authRoutes";
+
 const dotenv = require("dotenv").config();
 const https = require("https");
 const fs = require("fs");
@@ -8,6 +10,7 @@ const port = process.env.PORT || 4500;
 
 const app = express();
 
+app.use("/api/auth", authRoutes);
 app.use(morgan("dev"));
 
 app.get("/", (req: Request, res: Response) => {
