@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/bluetooth_screen.dart';
+import 'package:frontend/screens/login.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'other_users_screen.dart';
@@ -21,7 +22,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-       BluetoothScreen(),
+       LoginScreen(),
        ChallengesScreen(),
        OtherUsersScreen(),
     ];
@@ -47,6 +48,7 @@ class MainNavigationScreen extends StatelessWidget {
       ),
       body: screens[state.currentIndex],
       bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: const Color(0xFF273469),
         currentIndex: state.currentIndex,
         selectedItemColor: Colors.purple,
         unselectedItemColor: Colors.grey,
