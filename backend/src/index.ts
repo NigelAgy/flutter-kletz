@@ -1,19 +1,24 @@
+import "dotenv/config";
 import express, { Request, Response } from "express";
-import authRoutes from "./routes/authRoutes";
-
-const dotenv = require("dotenv").config();
-const https = require("https");
-const fs = require("fs");
-const path = require("path");
 const morgan = require("morgan");
-const port = process.env.PORT || 4500;
+const cors = require("cors");
+import helmet from "helmet";
+import { ENV } from "./config/env";
+import https from "https";
+import fs from "fs";
+import path from "path";
+import authRoutes from "./routes/authRoutes";
 
 const app = express();
 
-app.use("/api/auth", authRoutes);
+app.use(express.json());
 app.use(morgan("dev"));
+app.use(cors());
+app.use(helmet());
 
-app.get("/", (req: Request, res: Response) => {
+app.use("/api/auth", authRoutes);
+
+app.get("/", (_, res: Response) => {
   res.send("home url");
 });
 
@@ -23,7 +28,6 @@ const options = {
 };
 
 const server = https.createServer(options, app);
-
-server.listen(port, () => {
-  console.log(`App listening on https://localhost:${port}`);
+server.listen(ENV.PORT, () => {
+  console.log(`App listening on https://localhost:${ENV.PORT}`);
 });
