@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/bluetooth_screen.dart';
+import 'package:frontend/screens/home_screen.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'other_users_screen.dart';
@@ -21,7 +21,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-       BluetoothScreen(),
+       HomeScreen(),
        ChallengesScreen(),
        OtherUsersScreen(),
     ];

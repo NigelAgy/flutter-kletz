@@ -1,10 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/widgets/growing_square.dart';
 
-import '../widgets/challlenges_screen_body.dart';
+class ChallengesScreen extends StatefulWidget {
+  const ChallengesScreen({super.key});
 
-class ChallengesScreen extends StatelessWidget {
+  @override
+  State<ChallengesScreen> createState() => _ChallengesScreenState();
+}
+
+class _ChallengesScreenState extends State<ChallengesScreen> {
+
+
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: ChallengesScreenBody());
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Explicit Animation'),
+        ),
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('example of explicit Animation'),
+              SizedBox(height: 20),
+              GrowingSquare()
+            ],
+          ),
+        )
+    );
   }
 }
+
+
