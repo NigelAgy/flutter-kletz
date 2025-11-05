@@ -11,7 +11,7 @@ class LoginBody extends StatefulWidget {
 
 class _LoginBodyState extends State<LoginBody> {
   var emailController = TextEditingController();
-  var passwordController = TextEditingController();
+  var usernameController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class _LoginBodyState extends State<LoginBody> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           TextField(
-            controller: emailController,
+            controller: usernameController,
             decoration: const InputDecoration(
               filled: true,
               fillColor: Color(0xFFD9D9D9),
@@ -32,8 +32,8 @@ class _LoginBodyState extends State<LoginBody> {
           const SizedBox(height: 32),
 
           TextField(
-            controller: passwordController,
-            obscureText: true,
+            controller: emailController,
+
             decoration: const InputDecoration(
               filled: true,
               fillColor: Color(0xFFD9D9D9),
