@@ -5,7 +5,7 @@
   "resetButton": "Reset Score",
   "homeTab": "Home",
   "challengesTab": "Challenges",
-  "otherUsersTab": "Other Users",
+  "otherUsersTab": "Find Other Users",
 
   "@scoreText": {
     "description": "Text showing the user's score",

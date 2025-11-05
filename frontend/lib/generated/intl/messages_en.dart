@@ -29,7 +29,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "homeTitle": MessageLookupByLibrary.simpleMessage(
       "This should be the Homescreen",
     ),
-    "otherUsersTab": MessageLookupByLibrary.simpleMessage("Other Users"),
+    "otherUsersTab": MessageLookupByLibrary.simpleMessage("Find Other Users"),
     "resetButton": MessageLookupByLibrary.simpleMessage("Reset Score"),
     "scoreText": m0,
   };

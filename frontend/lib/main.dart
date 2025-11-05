@@ -25,6 +25,7 @@ class MyApp extends StatelessWidget {
       title: 'Social Impact',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        fontFamily:'Outfit'
       ),
       locale: state.locale, // reactive locale from GeneralState
       localizationsDelegates: const [
