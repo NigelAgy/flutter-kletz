@@ -6,3 +6,4 @@ ADD COLUMN challenge_title varchar(255) NOT NULL DEFAULT '';
 
 -- Optional: create an index for faster lookups by title
 CREATE INDEX IF NOT EXISTS idx_user_challenge_title ON user_challenge(challenge_title);
+
