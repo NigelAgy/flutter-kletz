@@ -7,6 +7,7 @@ import {
   verifyRefreshToken,
 } from "../utils/tokenUtils";
 import { ENV } from "../config/env";
+import { ChallengeType } from "../constants/databaseConstants";
 
 /**
  * Helper to compute expiry time for refresh session (Date)
@@ -23,7 +24,10 @@ function computeRefreshExpiry() {
 }
 
 /**
- * POST /api/auth/register
+ * Register
+ * Used to handle the POST /api/auth/register
+ * @param req object containing incoming request details
+ * @param res
  * body: { email, username }
  */
 export const register = async (req: Request, res: Response) => {
@@ -49,6 +53,65 @@ export const register = async (req: Request, res: Response) => {
       username: String(username).trim(),
     },
   });
+
+  try {
+    // Assigns the daily challenge (the one marked with title = 'Say Hello')
+    const dailyChallenge = await prisma.challenge.findFirst({
+      where: { title: "Say Hello" },
+    });
+
+    if (dailyChallenge) {
+      await prisma.userChallenge.create({
+        data: {
+          user_id: user.id,
+          challenge_id: dailyChallenge.id,
+          challenge_points: dailyChallenge.points,
+          challenge_title: dailyChallenge.title,
+          completed: false,
+          type: ChallengeType.Daily,
+        },
+      });
+    }
+
+    // Assigns one random personal challenge
+    const personalChallenge = await prisma.$queryRawUnsafe<
+      { id: string; points: number; title: string }[]
+    >(
+      `SELECT id, points, title FROM challenge
+       WHERE title <> 'Say Hello'
+       ORDER BY random()
+       LIMIT 1`
+    );
+
+    if (personalChallenge.length > 0) {
+      const ch = personalChallenge[0]!;
+      await prisma.userChallenge.create({
+        data: {
+          user_id: user.id,
+          challenge_id: ch.id,
+          challenge_points: ch.points,
+          challenge_title: ch.title,
+          completed: false,
+          type: ChallengeType.Personal,
+        },
+      });
+    }
+
+    // Assigns 4 random extra challenges (not 'Say Hello' or the personal one)
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
+      SELECT '${user.id}', ch.id, ch.points, ch.title, false, 'random'
+      FROM challenge ch
+      WHERE ch.title <> 'Say Hello'
+        AND ch.id NOT IN (
+          SELECT uc.challenge_id FROM user_challenge uc WHERE uc.user_id = '${user.id}'
+        )
+      ORDER BY random()
+      LIMIT 4;
+    `);
+  } catch (err) {
+    console.error("Error assigning challenges:", err);
+  }
 
   // create session (refresh token stored in auth_session table)
   const refreshToken = generateRefreshToken(user.id);
