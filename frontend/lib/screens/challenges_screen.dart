@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
 import 'package:frontend/widgets/personal_challenge_container.dart';
 
@@ -34,7 +33,35 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             ),
             SizedBox(height: 60),
             DailyChallengeContainer(),
-            PersonalChallengeContainer()
+            PersonalChallengeContainer(),
+            Container(
+              margin: EdgeInsets.symmetric(horizontal: 25),
+              child: Row(
+                children: [
+                  Container(
+                    height: 75,
+                    width:  75,
+                    margin: EdgeInsets.symmetric(horizontal: 6),
+                    decoration:BoxDecoration(
+                        color: Colors.grey,
+                        borderRadius: BorderRadius.circular(15)
+                    ),
+                    child:
+                    Center(
+                      child:
+                      Text('Challenge 1'),
+                    ),
+                  ),
+
+
+
+
+
+
+                ],
+              )
+            )
+
           ],
         ),
       ),
