@@ -1,0 +1,11 @@
+import express from "express";
+import { personal, random, daily } from "../controllers/challengesController";
+import { requireAuth } from "../middleware/authMiddleware";
+
+const router = express.Router();
+
+router.get("/personal", requireAuth, personal);
+router.get("/extra", requireAuth, random);
+router.get("/daily", requireAuth, daily);
+
+export default router;

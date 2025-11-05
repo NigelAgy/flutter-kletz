@@ -8,6 +8,7 @@ import https from "https";
 import fs from "fs";
 import path from "path";
 import authRoutes from "./routes/authRoutes";
+import challengesRoutes from "./routes/challengesRoutes";
 
 const app = express();
 
@@ -17,6 +18,7 @@ app.use(cors());
 app.use(helmet());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/challenges", challengesRoutes);
 
 app.get("/", (_, res: Response) => {
   res.send("home url");
