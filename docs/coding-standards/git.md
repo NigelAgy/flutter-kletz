@@ -66,7 +66,7 @@ release/<major.minor.patch>
 
 **Examples**
 
-```
+```  
 feature/google-login-123
 fix/orders-zipcode-null-456
 hotfix/checkout-crash-789
