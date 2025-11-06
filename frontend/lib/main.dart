@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
@@ -32,8 +33,22 @@ void main() {
     return true;
   };
 
-  runApp(
-    ChangeNotifierProvider(create: (_) => GeneralState(), child: const MyApp()),
+  // Wrap app in error boundary
+  runZonedGuarded(
+    () {
+      runApp(
+        ChangeNotifierProvider(
+          create: (_) => GeneralState(),
+          child: const MyApp(),
+        ),
+      );
+    },
+    (error, stack) {
+      if (kDebugMode) {
+        print('Uncaught error: $error');
+        print('Stack: $stack');
+      }
+    },
   );
 }
 
@@ -62,16 +77,43 @@ class MyApp extends StatelessWidget {
           builder: (context, child) {
             // Error boundary - catch any rendering errors
             try {
-              return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: TextScaler.linear(1.0)),
-                child:
-                    child ?? const Center(child: CircularProgressIndicator()),
-              );
-            } catch (e) {
+              final mediaQuery = MediaQuery.maybeOf(context);
+              if (mediaQuery != null) {
+                return MediaQuery(
+                  data: mediaQuery.copyWith(textScaler: TextScaler.linear(1.0)),
+                  child:
+                      child ??
+                      const Scaffold(
+                        body: Center(child: CircularProgressIndicator()),
+                      ),
+                );
+              }
               // Fallback if MediaQuery is not available
-              return child ?? const Center(child: CircularProgressIndicator());
+              return child ??
+                  const Scaffold(
+                    body: Center(child: CircularProgressIndicator()),
+                  );
+            } catch (e) {
+              // Fallback if MediaQuery is not available - show error screen
+              if (kDebugMode) {
+                print('Error in builder: $e');
+              }
+              return Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 16),
+                      Text('Initialization error: $e'),
+                    ],
+                  ),
+                ),
+              );
             }
           },
           home: const MainNavigationScreen(), // no need to pass anything

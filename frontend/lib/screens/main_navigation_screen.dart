@@ -12,7 +12,12 @@ class MainNavigationScreen extends StatelessWidget {
 
   Widget _buildSafeSvgIcon(String assetPath) {
     try {
-      return SvgPicture.asset(assetPath, width: 24, height: 24);
+      return SvgPicture.asset(
+        assetPath,
+        width: 24,
+        height: 24,
+        placeholderBuilder: (context) => const Icon(Icons.circle, size: 24),
+      );
     } catch (e) {
       // Fallback to icon if SVG fails
       return const Icon(Icons.circle, size: 24);

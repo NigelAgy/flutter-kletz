@@ -25,14 +25,21 @@ class GeneralState extends ChangeNotifier {
 
   void _updateLanguageIcon() {
     try {
+      // Use a FutureBuilder-compatible approach or load safely
+      final imagePath = _locale.languageCode == 'nl'
+          ? "assets/images/netherlands.png"
+          : "assets/images/england_icon.png";
+
       _languageIcon = Image.asset(
-        _locale.languageCode == 'nl'
-            ? "assets/images/netherlands.png"
-            : "assets/images/england_icon.png",
+        imagePath,
+        width: 24,
+        height: 24,
         errorBuilder: (context, error, stackTrace) {
           // Fallback to icon if image fails to load
           return const Icon(Icons.language, size: 24);
         },
+        cacheWidth: 24,
+        cacheHeight: 24,
       );
     } catch (e) {
       // If asset loading fails, use icon as fallback
