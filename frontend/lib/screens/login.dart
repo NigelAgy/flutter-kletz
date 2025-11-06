@@ -1,10 +1,5 @@
-// bluetooth_screen.dart
-import 'dart:typed_data';
-
+// login.dart
 import 'package:flutter/material.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import 'package:flutter_ble_peripheral/flutter_ble_peripheral.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -14,16 +9,29 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  
-
   @override
   Widget build(BuildContext context) {
+    // Error boundary wrapper to catch any rendering errors
     return Scaffold(
-      appBar: AppBar(title: const Text('login')),
-      body: Column(
-        children: [
-          Text("hello world")
-        ],
+      appBar: AppBar(title: const Text('Login')),
+      body: Builder(
+        builder: (context) {
+          try {
+            return const Column(children: [Text("hello world")]);
+          } catch (e) {
+            // Fallback UI if there's an error
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text('Error: $e'),
+                ],
+              ),
+            );
+          }
+        },
       ),
     );
   }

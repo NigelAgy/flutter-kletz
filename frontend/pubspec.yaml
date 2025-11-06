@@ -1,5 +1,5 @@
 name: frontend
-description: "A new Flutter project."
+description: 'A new Flutter project.'
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.9.0
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -32,11 +32,13 @@ dependencies:
     sdk: flutter
   provider: ^6.1.2
   flutter_localizations:
-    sdk: flutter   # ✅ correct plural form
-  intl: ^0.20.2   #
-  flutter_blue_plus: ^1.4.0   # Bluetooth scanning
-  device_info_plus: ^9.0.0     # Device info fallback
+    sdk: flutter # ✅ correct plural form
+  intl: ^0.20.2 #
+  flutter_blue_plus: ^1.4.0 # Bluetooth scanning
+  device_info_plus: ^9.0.0 # Device info fallback
   flutter_ble_peripheral: ^1.2.6
+  geolocator: ^13.0.1 # GPS location services
+  permission_handler: ^11.3.1 # Permission handling
   flutter_svg: ^2.2.2
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

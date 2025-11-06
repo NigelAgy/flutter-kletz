@@ -10,17 +10,27 @@ import 'package:flutter_svg/flutter_svg.dart';
 class MainNavigationScreen extends StatelessWidget {
   const MainNavigationScreen({Key? key}) : super(key: key);
 
+  Widget _buildSafeSvgIcon(String assetPath) {
+    try {
+      return SvgPicture.asset(assetPath, width: 24, height: 24);
+    } catch (e) {
+      // Fallback to icon if SVG fails
+      return const Icon(Icons.circle, size: 24);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<GeneralState>(
       context,
     ); // State of the whole app : general_state.dart
-    final loc = S.of(context);
 
+    // Safe access to localizations with fallback
+    final loc = S.maybeOf(context);
     final List<String> titles = <String>[
-      loc.homeTab,
-      loc.challengesTab,
-      loc.otherUsersTab,
+      loc?.homeTab ?? 'Home',
+      loc?.challengesTab ?? 'Challenges',
+      loc?.otherUsersTab ?? 'Other Users',
     ];
 
     final List<Widget> screens = <Widget>[
@@ -49,7 +59,52 @@ class MainNavigationScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: screens[state.currentIndex],
+      body: Builder(
+        builder: (context) {
+          try {
+            return screens[state.currentIndex];
+          } catch (e) {
+            // Error boundary - catch any errors after permissions
+            return Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: Colors.red,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'An error occurred',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Error: $e',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        // Force rebuild
+                        state.setCurrentIndex(state.currentIndex);
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+        },
+      ),
       bottomNavigationBar: BottomNavigationBar(
         showSelectedLabels: false,
         showUnselectedLabels: false,
@@ -59,20 +114,20 @@ class MainNavigationScreen extends StatelessWidget {
         items: [
           BottomNavigationBarItem(
             icon: state.currentIndex == 0
-                ? SvgPicture.asset('assets/icons/map_pin_filled.svg')
-                : SvgPicture.asset('assets/icons/map_pin.svg'),
+                ? _buildSafeSvgIcon('assets/icons/map_pin_filled.svg')
+                : _buildSafeSvgIcon('assets/icons/map_pin.svg'),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: state.currentIndex == 1
-                ? SvgPicture.asset('assets/icons/puzzle_piece_filled.svg')
-                : SvgPicture.asset('assets/icons/puzzle_piece.svg'),
+                ? _buildSafeSvgIcon('assets/icons/puzzle_piece_filled.svg')
+                : _buildSafeSvgIcon('assets/icons/puzzle_piece.svg'),
             label: '',
           ),
           BottomNavigationBarItem(
             icon: state.currentIndex == 2
-                ? SvgPicture.asset('assets/icons/profile_filled.svg')
-                : SvgPicture.asset('assets/icons/profile.svg'),
+                ? _buildSafeSvgIcon('assets/icons/profile_filled.svg')
+                : _buildSafeSvgIcon('assets/icons/profile.svg'),
             label: '',
           ),
         ],

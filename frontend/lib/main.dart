@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/viewModels/general_state.dart';
 import 'package:provider/provider.dart';
@@ -6,11 +7,33 @@ import 'generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
+  // CRITICAL: Initialize Flutter binding before anything else
+  // This is required for native plugins to work properly on iOS
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Error handling for Flutter framework errors
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    if (kDebugMode) {
+      print('Flutter Error: ${details.exception}');
+      print('Stack trace: ${details.stack}');
+    }
+    if (kReleaseMode) {
+      // In release mode, you might want to log to a crash reporting service
+    }
+  };
+
+  // Catch errors from async operations
+  PlatformDispatcher.instance.onError = (error, stack) {
+    if (kDebugMode) {
+      print('Platform Error: $error');
+      print('Stack: $stack');
+    }
+    return true;
+  };
+
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => GeneralState(),
-      child: const MyApp(),
-    ),
+    ChangeNotifierProvider(create: (_) => GeneralState(), child: const MyApp()),
   );
 }
 
@@ -19,24 +42,41 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = Provider.of<GeneralState>(context);
-
-    return MaterialApp(
-      title: 'Social Impact',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        fontFamily:'Outfit'
-      ),
-      locale: state.locale, // reactive locale from GeneralState
-      localizationsDelegates: const [
-        S.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: S.delegate.supportedLocales,
-      debugShowCheckedModeBanner: false,
-      home: const MainNavigationScreen(), // no need to pass anything
+    return Consumer<GeneralState>(
+      builder: (context, state, child) {
+        return MaterialApp(
+          title: 'Social Impact',
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+            fontFamily: 'Outfit',
+          ),
+          locale: state.locale, // reactive locale from GeneralState
+          localizationsDelegates: const [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: S.delegate.supportedLocales,
+          debugShowCheckedModeBanner: false,
+          builder: (context, child) {
+            // Error boundary - catch any rendering errors
+            try {
+              return MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: TextScaler.linear(1.0)),
+                child:
+                    child ?? const Center(child: CircularProgressIndicator()),
+              );
+            } catch (e) {
+              // Fallback if MediaQuery is not available
+              return child ?? const Center(child: CircularProgressIndicator());
+            }
+          },
+          home: const MainNavigationScreen(), // no need to pass anything
+        );
+      },
     );
   }
 }

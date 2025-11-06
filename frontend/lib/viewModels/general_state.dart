@@ -3,7 +3,42 @@ import 'package:flutter/material.dart';
 class GeneralState extends ChangeNotifier {
   int _score = 0;
   int _currentIndex = 0;
-  Image languageIcon = Image.asset("assets/images/netherlands.png");
+  Widget _languageIcon = const Icon(Icons.language, size: 24);
+  bool _iconInitialized = false;
+
+  // Locale
+  Locale _locale = const Locale('nl');
+
+  GeneralState() {
+    // Don't load assets synchronously in constructor - it can cause issues on iOS
+    // Assets will be loaded lazily when languageIcon is accessed
+  }
+
+  Widget get languageIcon {
+    // Lazy load the icon when first accessed (only once)
+    if (!_iconInitialized) {
+      _iconInitialized = true;
+      _updateLanguageIcon();
+    }
+    return _languageIcon;
+  }
+
+  void _updateLanguageIcon() {
+    try {
+      _languageIcon = Image.asset(
+        _locale.languageCode == 'nl'
+            ? "assets/images/netherlands.png"
+            : "assets/images/england_icon.png",
+        errorBuilder: (context, error, stackTrace) {
+          // Fallback to icon if image fails to load
+          return const Icon(Icons.language, size: 24);
+        },
+      );
+    } catch (e) {
+      // If asset loading fails, use icon as fallback
+      _languageIcon = const Icon(Icons.language, size: 24);
+    }
+  }
 
   int get currentIndex {
     return _currentIndex;
@@ -16,9 +51,6 @@ class GeneralState extends ChangeNotifier {
     }
   }
 
-  // Locale
-  Locale _locale = const Locale('nl');
-
   Locale get locale {
     return _locale;
   }
@@ -26,11 +58,10 @@ class GeneralState extends ChangeNotifier {
   void toggleLocale() {
     if (_locale.languageCode == 'nl') {
       _locale = const Locale('en');
-      languageIcon = Image.asset("assets/images/england_icon.png");
     } else {
       _locale = const Locale('nl');
-      languageIcon = Image.asset("assets/images/netherlands.png");
     }
+    _updateLanguageIcon();
     notifyListeners();
   }
 
