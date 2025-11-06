@@ -273,20 +273,11 @@ class _BluetoothScreenState extends State<BluetoothScreen> {
     }
   }
 
-  // Sort scan results: first by name availability, then by signal strength (RSSI)
+  // Sort scan results by Bluetooth connection strength (RSSI)
   List<ScanResult> _sortScanResults(List<ScanResult> results) {
     return List.from(results)..sort((a, b) {
-      // First sort by name availability
-      final aHasName = _hasDeviceName(a.device, a.advertisementData);
-      final bHasName = _hasDeviceName(b.device, b.advertisementData);
-
-      if (aHasName != bHasName) {
-        // Devices with names come first (true > false)
-        return bHasName ? 1 : -1;
-      }
-
-      // If both have names or both don't have names, sort by RSSI (higher = stronger)
-      // Higher RSSI (less negative) = stronger signal, so we want descending order
+      // Sort by RSSI (signal strength) in descending order
+      // Higher RSSI (less negative) = stronger signal, so strongest connections appear first
       return b.rssi.compareTo(a.rssi);
     });
   }
