@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AuthSession {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String   @db.Uuid
+  refresh_token String   @unique
+  user_agent    String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  expires_at    DateTime @db.Timestamptz(6)
+  user          user     @relation("UserSessions", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_authsess_user")
+
+  @@index([user_id], map: "idx_authsession_user")
+  @@map("auth_session")
+}
+
+model Challenge {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String          @db.VarChar(255)
+  description String?
+  points      Int             @default(0)
+  difficulty  String?         @db.VarChar(50)
+  category    String?         @db.VarChar(100)
+  histories   History[]
+  users       UserChallenge[]
+
+  @@map("challenge")
+}
+
+model UserChallenge {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String    @db.Uuid
+  challenge_id     String    @db.Uuid
+  challenge_points Int?
+  completed        Boolean   @default(false)
+  deadline         DateTime? @db.Timestamptz(6)
+  type             String    @db.VarChar(50)
+  challenge_title  String    @default("") @db.VarChar(255)
+  challenge        Challenge @relation(fields: [challenge_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_challenge")
+  user             user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_user")
+
+  @@index([challenge_id], map: "idx_user_challenge_challenge")
+  @@index([challenge_title], map: "idx_user_challenge_title")
+  @@index([user_id], map: "idx_user_challenge_user")
+  @@map("user_challenge")
+}
+
+model History {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String    @db.Uuid
+  challenge_id String    @db.Uuid
+  type         String?   @db.VarChar(50)
+  completed_at DateTime? @db.Timestamptz(6)
+  points       Int?
+  challenge    Challenge @relation(fields: [challenge_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_history_challenge")
+  user         user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_history_user")
+
+  @@index([user_id], map: "idx_history_user")
+  @@map("history")
+}
+
+model UserLocation {
+  user_id         String                   @id @db.Uuid
+  geom            Unsupported("geography")
+  accuracy_m      Int?
+  source          String?                  @db.VarChar(100)
+  is_discoverable Boolean                  @default(true)
+  user            user                     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_userloc_user")
+
+  @@index([geom], map: "idx_user_location_geom", type: Gist)
+  @@map("user_location")
+}
+
+model ConnectionRequest {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  from_user_id String    @db.Uuid
+  to_user_id   String    @db.Uuid
+  status       String?   @db.VarChar(50)
+  created_at   DateTime? @db.Timestamptz(6)
+  expires_at   DateTime? @db.Timestamptz(6)
+  fromUser     user      @relation("FromUser", fields: [from_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connreq_from")
+  toUser       user      @relation("ToUser", fields: [to_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connreq_to")
+
+  @@index([from_user_id], map: "idx_connreq_from")
+  @@index([to_user_id], map: "idx_connreq_to")
+  @@map("connection_request")
+}
+
+model ConnectionSession {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_1_id  String            @db.Uuid
+  user_2_id  String            @db.Uuid
+  started_at DateTime?         @db.Timestamptz(6)
+  ended_at   DateTime?         @db.Timestamptz(6)
+  photos     ConnectionPhoto[]
+  user1      user              @relation("User1", fields: [user_1_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user1")
+  user2      user              @relation("User2", fields: [user_2_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user2")
+
+  @@index([user_1_id], map: "idx_connsess_user1")
+  @@index([user_2_id], map: "idx_connsess_user2")
+  @@map("connection_session")
+}
+
+model ConnectionPhoto {
+  id                    String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  connection_session_id String?            @db.Uuid
+  sender_user_id        String?            @db.Uuid
+  s3_object_key         String
+  taken_at              DateTime?          @db.Timestamptz(6)
+  senderUser            user?              @relation("SenderUser", fields: [sender_user_id], references: [id], onUpdate: NoAction, map: "fk_photos_sender")
+  connectionSession     ConnectionSession? @relation(fields: [connection_session_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_photos_session")
+
+  @@index([sender_user_id], map: "idx_photos_sender")
+  @@map("connection_photos")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model spatial_ref_sys {
+  srid      Int     @id
+  auth_name String? @db.VarChar(256)
+  auth_srid Int?
+  srtext    String? @db.VarChar(2048)
+  proj4text String? @db.VarChar(2048)
+}
+
+model user {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username         String              @db.VarChar(255)
+  email            String?             @unique(map: "user_email_unique") @db.VarChar(320)
+  total_points     Int                 @default(0)
+  sessions         AuthSession[]       @relation("UserSessions")
+  sentPhotos       ConnectionPhoto[]   @relation("SenderUser")
+  sentRequests     ConnectionRequest[] @relation("FromUser")
+  receivedRequests ConnectionRequest[] @relation("ToUser")
+  sessions1        ConnectionSession[] @relation("User1")
+  sessions2        ConnectionSession[] @relation("User2")
+  histories        History[]
+  challenges       UserChallenge[]
+  userLocation     UserLocation?
+}
