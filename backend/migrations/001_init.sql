@@ -1,4 +1,4 @@
--- migrations/001_init.sql
+gy76-- migrations/001_init.sql
 -- Initial schema for the app matches ERD
 -- Requires PostGIS and pgcrypto
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
