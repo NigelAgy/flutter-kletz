@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/location_permission_screen.dart';
 import 'package:frontend/screens/login.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
@@ -39,7 +40,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-      LoginScreen(),
+      LocationPermissionScreen(),
       ChallengesScreen(),
       OtherUsersScreen(),
     ];
