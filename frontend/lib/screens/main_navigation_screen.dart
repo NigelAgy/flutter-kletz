@@ -40,7 +40,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-      LocationPermissionScreen(),
+      OtherUsersScreen(),
       ChallengesScreen(),
       OtherUsersScreen(),
     ];
