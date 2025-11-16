@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:frontend/screens/create_account_screen.dart';
 import 'package:frontend/screens/login_screen.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/viewModels/general_state.dart';
@@ -117,7 +118,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: const LoginScreen(), // no need to pass anything
+          home: const CreateAccountScreen(), // no need to pass anything
         );
       },
     );
