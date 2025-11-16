@@ -1,3 +1,4 @@
+//screens/other_users_screen.dart
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:frontend/screens/challenges_screen.dart';
