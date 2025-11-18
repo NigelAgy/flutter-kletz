@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:frontend/screens/app_startup_screen.dart';
 import 'package:frontend/screens/create_account_screen.dart';
-import 'package:frontend/screens/login_screen.dart';
-import 'package:frontend/screens/main_navigation_screen.dart';
+import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:frontend/viewModels/general_state.dart';
 import 'package:provider/provider.dart';
 import 'generated/l10n.dart';
@@ -118,7 +118,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: const CreateAccountScreen(), // no need to pass anything
+          home: const StartUpScreen(), // no need to pass anything
         );
       },
     );

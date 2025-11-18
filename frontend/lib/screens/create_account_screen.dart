@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/models/Account.dart';
 import 'package:frontend/screens/login_screen.dart';
 
 class CreateAccountScreen extends StatefulWidget {
@@ -20,6 +21,17 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     dateController.dispose();
     super.dispose();
   }
+
+  void printUser(){
+    String email = emailController.text;
+    String name = nameController.text;
+    String birthdate = dateController.text;
+
+    User newUser = new User(email: email, username: name, birthdate: birthdate);
+    print(newUser.toString());
+
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +131,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           readOnly: true,
                           controller: dateController,
                           decoration: InputDecoration(
-                            hintText: "Birthdate",
+                            hintText: "Date of birth",
                             prefixIcon: Icon(Icons.calendar_month),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(30),
@@ -151,7 +163,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           height: 55,
                           width: double.infinity,
                           child: ElevatedButton(
-                            onPressed: () => print("Sign Up pressed"),
+                            onPressed: () => printUser(),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xFF273469),
                               foregroundColor: Colors.white,

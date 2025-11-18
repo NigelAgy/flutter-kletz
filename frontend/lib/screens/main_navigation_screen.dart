@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'login_screen.dart';
