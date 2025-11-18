@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
 import 'package:frontend/widgets/personal_challenge_container.dart';
+import 'package:frontend/widgets/points_streak_header.dart';   // ← ADD THIS IMPORT
 import 'package:frontend/screens/camera_permission_screen.dart';
 import 'package:frontend/screens/bluetooth_permission_screen.dart';
 
@@ -10,7 +11,6 @@ class ChallengesScreen extends StatefulWidget {
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
-
 
   void _showCameraPermissionPopup() {
     showDialog(
@@ -33,7 +33,6 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
       ),
     );
   }
-
 
   void _showBluetoothPermissionPopup() {
     showDialog(
@@ -69,39 +68,33 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
 
-
-              Container(
-                margin: EdgeInsets.only(right: 290),
-                child: Column(
-                  children: const [
-                    Text('200'),
-                    Text(
-                      'points',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
-              ),
+              /// ⭐ NEW: Reusable Points + Streak Header
+              const PointsStreakHeader(points: 230, streak: 6),
 
               const SizedBox(height: 30),
 
+              Center(
+                child: Column(
+                  children: [
+                    ElevatedButton(
+                      onPressed: _showCameraPermissionPopup,
+                      child: const Text("Test Camera Permission"),
+                    ),
 
-              ElevatedButton(
-                onPressed: _showCameraPermissionPopup,
-                child: const Text("Test Camera Permission"),
+                    const SizedBox(height: 12),
+
+                    ElevatedButton(
+                      onPressed: _showBluetoothPermissionPopup,
+                      child: const Text("Test Bluetooth Permission"),
+                    ),
+
+                    const SizedBox(height: 40),
+
+                    DailyChallengeContainer(),
+                    PersonalChallengeContainer(),
+                  ],
+                ),
               ),
-
-              const SizedBox(height: 12),
-
-              ElevatedButton(
-                onPressed: _showBluetoothPermissionPopup,
-                child: const Text("Test Bluetooth Permission"),
-              ),
-
-              const SizedBox(height: 40),
-
-              DailyChallengeContainer(),
-              PersonalChallengeContainer(),
             ],
           ),
         ),
