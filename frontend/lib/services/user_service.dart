@@ -1,11 +1,32 @@
 import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 
-var url2 = Uri.parse('https://pokeapi.co/api/v2/pokemon/1');
+import '../models/user.dart';
 
-Future<void> login(String email, String username) async {
-    var response = await http.get(url2);
-    var data = jsonDecode(response.body);
+String existingMail = "nigel@gmail.com";
+String taken = "taken";
 
+class UserService {
+
+  Future<Map<String, dynamic>> authEmail(String email) async {
+    await Future.delayed(Duration(seconds: 2));
+    if (email == existingMail) {
+      return {"isRegistered": true, "verificationSent": true};
+    }
+    return {"isRegistered": false, "verificationSent": false};
+  }
+
+  Future<Map<String, dynamic>> register(
+    String email,
+    String username,
+    DateTime birthdate,
+  ) async {
+    await Future.delayed(Duration(seconds: 2));
+
+    if (username != taken) {
+      return {"verificationSent": true};
+    }
+
+    return {"error": "Username already taken", "verificationSent" : false};
+  }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
-import 'login_screen.dart';
+import 'enter_email_screen.dart';
 import 'other_users_screen.dart';
 import '../generated/l10n.dart';
 import '../viewModels/general_state.dart';
@@ -40,7 +40,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-      LoginScreen(),
+      EmailEntryScreen(),
       ChallengesScreen(),
       OtherUsersScreen(),
     ];

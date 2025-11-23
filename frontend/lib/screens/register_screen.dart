@@ -1,37 +1,66 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/models/Account.dart';
-import 'package:frontend/screens/login_screen.dart';
+import 'package:frontend/models/user.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
+import 'package:frontend/screens/verify_code_screen.dart';
+import 'package:frontend/services/user_service.dart';
+import 'package:frontend/widgets/loading_button.dart';
 
-class CreateAccountScreen extends StatefulWidget {
-  const CreateAccountScreen({super.key});
+class RegisterScreen extends StatefulWidget {
+  final String email;
+
+  const RegisterScreen({super.key, required this.email});
 
   @override
-  State<CreateAccountScreen> createState() => _CreateAccountScreenState();
+  State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _CreateAccountScreenState extends State<CreateAccountScreen> {
-  final TextEditingController emailController = TextEditingController();
+class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dateController = TextEditingController();
+  late String username;
+  late String email;
+  late DateTime birthdate;
+
+  @override
+  void initState() {
+    nameController.addListener( ()=>
+    username = nameController.text
+    );
+    email = widget.email;
+    super.initState();
+  }
 
   @override
   void dispose() {
-    emailController.dispose();
     nameController.dispose();
     dateController.dispose();
     super.dispose();
   }
 
-  void printUser(){
-    String email = emailController.text;
+  void printUser() {
     String name = nameController.text;
-    String birthdate = dateController.text;
 
     User newUser = new User(email: email, username: name, birthdate: birthdate);
     print(newUser.toString());
-
   }
 
+  void goToVerifyCodeScreen() async {
+    printUser();
+    final service = UserService();
+    final response = await service.register(email, username, birthdate);
+    if(response.containsKey("error")){
+      print(response["error"]);
+      return;
+    }
+
+    if(response["verificationSent"] == true){
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) =>
+            VerifyCodeScreen(email: widget.email, fromRegister: true)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,9 +109,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       topRight: Radius.circular(40),
                     ),
                   ),
-                  child: SingleChildScrollView( // <- fix for keyboard overflow
+                  child: SingleChildScrollView(
+                    // <- fix for keyboard overflow
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 40),
+                      horizontal: 20,
+                      vertical: 40,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -90,20 +122,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                         SizedBox(height: 20),
 
-                        // EMAIL FIELD
-                        TextField(
-                          controller: emailController,
-                          decoration: InputDecoration(
-                            hintText: "Email",
-                            prefixIcon: Icon(Icons.mail),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 14),
-                          ),
+                        Text(
+                          "Email: ${widget.email}",
+                          style: TextStyle(fontSize: 20),
                         ),
 
                         SizedBox(height: 20),
@@ -120,7 +141,9 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             filled: true,
                             fillColor: Colors.white,
                             contentPadding: EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 14),
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
                           ),
                         ),
 
@@ -148,9 +171,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             );
 
                             if (picked != null) {
+                              birthdate = picked;
                               setState(() {
                                 dateController.text =
-                                "${picked.day}/${picked.month}/${picked.year}";
+                                    "${picked.day}/${picked.month}/${picked.year}";
                               });
                             }
                           },
@@ -158,24 +182,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
                         SizedBox(height: 20),
 
-                        // NEXT STEP BUTTON
-                        SizedBox(
-                          height: 55,
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () => printUser(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF273469),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
-                              ),
-                            ),
-                            child: Text(
-                              "Next step",
-                              style: TextStyle(fontSize: 16),
-                            ),
-                          ),
+                        LoadingButton(
+                          text: "Next step",
+                          isLoading: false,
+                          onPressed: () => goToVerifyCodeScreen()
                         ),
 
                         SizedBox(height: 20),
@@ -202,7 +212,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                      builder: (context) => LoginScreen()),
+                                    builder: (context) => EmailEntryScreen(),
+                                  ),
                                 );
                               },
                             ),

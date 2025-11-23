@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/login_screen.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
+import 'package:frontend/screens/register_screen.dart';
+import 'package:frontend/widgets/loading_button.dart';
 import 'package:pinput/pinput.dart';
 
 class VerifyCodeScreen extends StatefulWidget {
   final String email;
+  final bool fromRegister;
 
-  const VerifyCodeScreen({super.key, required this.email});
+  const VerifyCodeScreen({
+    super.key,
+    required this.email,
+    required this.fromRegister
+  });
 
   @override
   State<VerifyCodeScreen> createState() => _VerifyCodeScreenState();
@@ -14,10 +21,36 @@ class VerifyCodeScreen extends StatefulWidget {
 class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   final TextEditingController codeController = TextEditingController();
 
+
+
   @override
   void dispose() {
     codeController.dispose(); // Always dispose controllers
     super.dispose();
+  }
+
+  void navigateBack() {
+    if(widget.fromRegister == false){
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => EmailEntryScreen()),
+      );
+    }
+    else{
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => RegisterScreen(email: widget.email)),
+        );
+    }
+
+  }
+
+  void submitCode(String code) {
+    print("Submitted code: $code");
+  }
+
+  void resendCode(){
+    print("We've resent your code to: ${widget.email}");
   }
 
   @override
@@ -69,14 +102,15 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   ),
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 40),
+                      horizontal: 20,
+                      vertical: 40,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Text(
                           "We've sent an email with your code to: ${widget.email}",
-                          style: const TextStyle(fontSize: 20,
-                          ),
+                          style: const TextStyle(fontSize: 20),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 20),
@@ -91,31 +125,23 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                           controller: codeController, // bind controller
                           length: 5,
                           keyboardType: TextInputType.number,
-                          onCompleted: (pin) {
-                            print('Entered PIN: $pin');
+                          onCompleted: (code) {
+                            submitCode(code);
                           },
                         ),
 
                         const SizedBox(height: 20),
-
-                        // Example submit button
-                        ElevatedButton(
-                          onPressed: () {
-                            final pin = codeController.text;
-                            print('Submitted PIN: $pin');
-                          },
-                          child: const Text('Submit'),
+                        LoadingButton(
+                          text: "Resend code",
+                          isLoading: false,
+                          onPressed: () =>
+                              resendCode()
                         ),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) =>
-                                  LoginScreen()
-                              ),
-                            );
-                          },
-                          child: const Text('Back'),
+                        const SizedBox(height: 20),
+                        LoadingButton(
+                          text: "Back",
+                          isLoading: false,
+                          onPressed: () => navigateBack()
                         ),
                       ],
                     ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/challenges_screen.dart';
-import 'package:frontend/screens/login_screen.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/widgets/animated_boxes_screen.dart';
 
 class StartUpScreen extends StatefulWidget {
@@ -33,7 +33,7 @@ class _StartUpScreenState extends State<StartUpScreen> {
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => LoginScreen()),
+        MaterialPageRoute(builder: (context) => EmailEntryScreen()),
       );
     }
   }
