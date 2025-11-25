@@ -1,69 +1,37 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/models/user.dart';
-import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/screens/verify_code_screen.dart';
-import 'package:frontend/services/user_service.dart';
+import 'package:provider/provider.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/widgets/loading_button.dart';
 
-class RegisterScreen extends StatefulWidget {
+import '../viewModels/auth_state.dart';
+
+class RegisterScreen extends StatelessWidget {
   final String email;
 
-  const RegisterScreen({super.key, required this.email});
-
-  @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
-}
-
-class _RegisterScreenState extends State<RegisterScreen> {
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController dateController = TextEditingController();
-  late String username;
-  late String email;
-  late DateTime birthdate;
-
-  @override
-  void initState() {
-    nameController.addListener( ()=>
-    username = nameController.text
-    );
-    email = widget.email;
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    nameController.dispose();
-    dateController.dispose();
-    super.dispose();
-  }
-
-  void printUser() {
-    String name = nameController.text;
-
-    User newUser = new User(email: email, username: name, birthdate: birthdate);
-    print(newUser.toString());
-  }
-
-  void goToVerifyCodeScreen() async {
-    printUser();
-    final service = UserService();
-    final response = await service.register(email, username, birthdate);
-    if(response.containsKey("error")){
-      print(response["error"]);
-      return;
-    }
-
-    if(response["verificationSent"] == true){
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) =>
-            VerifyCodeScreen(email: widget.email, fromRegister: true)),
-      );
-    }
-  }
+  RegisterScreen({super.key, required this.email});
 
   @override
   Widget build(BuildContext context) {
+    final authState = context.watch<AuthState>();
+
+    Future<void> handleRegister(BuildContext context) async {
+      final success = await authState.register();
+
+      if (success) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => VerifyCodeScreen(
+              email: authState.email,
+              fromRegister: true,
+            ),
+          ),
+        );
+        authState.resetRegistration();
+      }
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Container(
@@ -98,7 +66,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
 
-              // MAIN FORM
               Expanded(
                 child: Container(
                   width: double.infinity,
@@ -110,7 +77,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                   child: SingleChildScrollView(
-                    // <- fix for keyboard overflow
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 40,
@@ -118,20 +84,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Text('Create Account', style: TextStyle(fontSize: 30)),
-
+                        Text("Create Account",
+                            style: TextStyle(fontSize: 30)),
                         SizedBox(height: 20),
 
-                        Text(
-                          "Email: ${widget.email}",
-                          style: TextStyle(fontSize: 20),
-                        ),
-
+                        Text("Email: $email",
+                            style: TextStyle(fontSize: 20)),
                         SizedBox(height: 20),
 
-                        // USERNAME FIELD
+                        /// USERNAME INPUT
                         TextField(
-                          controller: nameController,
+                          onChanged: authState.setUsername,
                           decoration: InputDecoration(
                             hintText: "Username",
                             prefixIcon: Icon(Icons.person),
@@ -141,20 +104,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             filled: true,
                             fillColor: Colors.white,
                             contentPadding: EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 14,
-                            ),
+                                horizontal: 20, vertical: 14),
                           ),
                         ),
 
                         SizedBox(height: 20),
 
-                        // BIRTHDATE FIELD
+                        /// BIRTHDATE INPUT WITHOUT CONTROLLER
                         TextField(
                           readOnly: true,
-                          controller: dateController,
                           decoration: InputDecoration(
-                            hintText: "Date of birth",
+                            hintText: authState.birthdate == null
+                                ? "Date of birth"
+                                : "${authState.birthdate!.day}/${authState.birthdate!.month}/${authState.birthdate!.year}",
                             prefixIcon: Icon(Icons.calendar_month),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(30),
@@ -165,32 +127,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           onTap: () async {
                             DateTime? picked = await showDatePicker(
                               context: context,
-                              initialDate: DateTime.now(),
+                              initialDate: DateTime(2005),
                               firstDate: DateTime(1900),
-                              lastDate: DateTime(2100),
+                              lastDate: DateTime.now(),
                             );
 
                             if (picked != null) {
-                              birthdate = picked;
-                              setState(() {
-                                dateController.text =
-                                    "${picked.day}/${picked.month}/${picked.year}";
-                              });
+                              context.read<AuthState>().setBirthdate(picked);
                             }
                           },
                         ),
 
                         SizedBox(height: 20),
 
+                        if (authState.errorMessage.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10),
+                            child: Text(
+                              authState.errorMessage,
+                              style: TextStyle(
+                                color: Colors.red,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+
                         LoadingButton(
                           text: "Next step",
-                          isLoading: false,
-                          onPressed: () => goToVerifyCodeScreen()
+                          isLoading: authState.isLoading,
+                          onPressed: () => handleRegister(context),
                         ),
 
                         SizedBox(height: 20),
 
-                        // SIGN IN LINK
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -212,7 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => EmailEntryScreen(),
+                                    builder: (_) => EmailEntryScreen(),
                                   ),
                                 );
                               },

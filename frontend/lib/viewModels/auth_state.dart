@@ -4,10 +4,18 @@ import 'package:frontend/services/user_service.dart';
 class AuthState extends ChangeNotifier {
   String email = "";
   String username = "";
-  DateTime dateOfBirth = DateTime(2025 - 11 - 22);
+  DateTime? birthdate;
 
   bool isLoading = false;
   String errorMessage = "";
+
+  void resetRegistration() {
+    username = "";
+    birthdate = null;
+    errorMessage = "";
+    isLoading = false;
+    notifyListeners();
+  }
 
   void setUsername(value) {
     username = value;
@@ -20,12 +28,18 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void Loading() {
+  void setBirthdate(value){
+    birthdate = value;
+    errorMessage = "";
+    notifyListeners();
+  }
+
+  void loading() {
     isLoading = true;
     notifyListeners();
   }
 
-  void NotLoading() {
+  void notLoading() {
     isLoading = false;
     notifyListeners();
   }
@@ -42,13 +56,60 @@ class AuthState extends ChangeNotifier {
     return false;
   }
 
+  bool validateUsername(String value) {
+    if (value.trim().length < 3) {
+      errorMessage = "Username must be at least 3 characters.";
+      notifyListeners();
+      return false;
+    }
+    errorMessage = "";
+    return true;
+  }
+
+  bool validateBirthdate(DateTime? value) {
+    if (value == null) {
+      errorMessage = "Please choose a birthdate.";
+      notifyListeners();
+      return false;
+    }
+    errorMessage = "";
+    return true;
+  }
+
+  Future<bool> register() async {
+    if (!validateEmail(email) ||
+        !validateUsername(username) ||
+        !validateBirthdate(birthdate)) {
+      return false;
+    }
+
+    try {
+      loading();
+      final res = await UserService().register(email, username, birthdate!);
+
+      if (res.containsKey("error")) {
+        errorMessage = res["error"];
+        return false;
+      }
+
+      return res["verificationSent"] == true;
+
+    } catch (e) {
+      errorMessage = "Unexpected error: ${e.toString()}";
+      return false;
+
+    } finally {
+      notLoading();
+    }
+  }
+
   Future<bool> isEmailRegistered(String email) async {
     if (!validateEmail(email)) {
       return false;
     }
 
     try {
-      Loading();
+      loading();
       final res = await UserService().authEmail(email);
       return res["isRegistered"] == true;
 
@@ -57,7 +118,7 @@ class AuthState extends ChangeNotifier {
       return false;
 
     } finally {
-      NotLoading();
+      notLoading();
       notifyListeners();
     }
   }
