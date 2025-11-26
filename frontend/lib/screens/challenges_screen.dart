@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/widgets/daily_challenge_card.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
 import 'package:frontend/widgets/personal_challenge_container.dart';
 import 'package:frontend/widgets/points_streak_header.dart';   // ← ADD THIS IMPORT
@@ -69,7 +70,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             children: [
 
               /// ⭐ NEW: Reusable Points + Streak Header
-              const PointsStreakHeader(points: 230, streak: 6),
+              const PointsStreakHeader(points: 240, streak: 6),
 
               const SizedBox(height: 30),
 
@@ -91,7 +92,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                     const SizedBox(height: 40),
 
                     DailyChallengeContainer(),
+                    const SizedBox(height: 40),
                     PersonalChallengeContainer(),
+
                   ],
                 ),
               ),
