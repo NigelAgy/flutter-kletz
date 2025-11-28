@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
+import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/register_screen.dart';
 import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
@@ -123,7 +124,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: const StartUpScreen(), // no need to pass anything
+          home: ChallengesScreen() // no need to pass anything
         );
       },
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/models/weekly_challenge_item.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
-import 'package:frontend/widgets/personal_challenge_container.dart';
+import '../widgets/weekly_challenge_card.dart';
+import '../services/challenge_service.dart';
 
 class ChallengesScreen extends StatefulWidget {
   @override
@@ -8,6 +10,24 @@ class ChallengesScreen extends StatefulWidget {
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
+  List<WeeklyChallengeItem> data = challengesData;
+
+  WeeklyChallengeItem getWeeklyChallengeItem(int id){
+     return data.firstWhere((c) => c.id == id);
+  }
+
+  void onClickDone(int id){
+    setState(() {
+      WeeklyChallengeItem challenge = getWeeklyChallengeItem(id);
+      challenge.setIsCompleted();// Use toggleCompleted() instead of your broken setIsCompleted
+    });
+  }
+
+  void onIndexChanged(int newIndex){
+   print(data[newIndex]);
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -28,7 +48,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             ),
             SizedBox(height: 60),
             DailyChallengeContainer(),
-            PersonalChallengeContainer(),
+            WeeklyChallengeCard(challengesData, 0, onClickDone, onIndexChanged),
           ],
         ),
       ),
