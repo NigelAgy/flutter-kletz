@@ -150,30 +150,33 @@ export const login = async (req: Request, res: Response) => {
   });
 
   if (!user) return res.status(404).json({ message: "User not found" });
+  if (!user.verified)
+    return res.status(400).json({ message: "User is not verified" });
 
-  const refreshToken = generateRefreshToken(user.id);
-  const accessToken = generateAccessToken(user.id);
-  const userAgent = req.headers["user-agent"] ?? null;
-  const expiresAt = computeRefreshExpiry();
+  const saltRounds = 10;
+  const code = generateVerificationCode();
+  const codeHash = await bcrypt.hash(code, saltRounds);
 
-  await prisma.authSession.create({
+  const verificationCode = await prisma.verification_code.create({
     data: {
       user_id: user.id,
-      refresh_token: refreshToken,
-      user_agent: userAgent as string | null,
-      expires_at: expiresAt,
+      code_hash: codeHash,
+      expires_at: VERIFICATION_CODE_EXPIRES_AT(),
+      used: false,
+      user_agent: req.headers["user-agent"] || null,
     },
   });
 
-  return res.json({
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      total_points: user.total_points,
-    },
-    accessToken,
-    refreshToken,
+  // SEND VERIFICATION EMAIL TO USER WITH VERIFICATION CODE
+  const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
+  if (!sentSuccessful)
+    return res.status(500).json({
+      message: "Failed to sent verification email",
+    });
+
+  return res.status(200).json({
+    verificationSent: true,
+    expires_at: verificationCode.expires_at,
   });
 };
 
