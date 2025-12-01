@@ -44,6 +44,14 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool isOldEnough(DateTime birthDate, int minAge) {
+    final today = DateTime.now();
+
+    final ageDate = DateTime(today.year - minAge, today.month, today.day);
+
+    return birthDate.isBefore(ageDate) || birthDate.isAtSameMomentAs(ageDate);
+  }
+
   bool validateEmail(String value) {
     final RegExp pattern = RegExp(r"^[\w\.-]+@[\w\.-]+\.[a-zA-Z]{2,6}$");
     bool match = pattern.hasMatch(value);
@@ -69,6 +77,11 @@ class AuthState extends ChangeNotifier {
   bool validateBirthdate(DateTime? value) {
     if (value == null) {
       errorMessage = "Please choose a birthdate.";
+      notifyListeners();
+      return false;
+    }
+    else if(!isOldEnough(value, 16)) {
+      errorMessage = "You must be at least 16 years old to create an account.";
       notifyListeners();
       return false;
     }

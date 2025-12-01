@@ -167,19 +167,19 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
               activeDotDecoration: DotDecoration(
                 width: 70,
                 height: 12,
-                color: appColors.lightGrey,
+                color: Colors.grey,
                 borderRadius: BorderRadius.circular(8),
               ),
               dotDecoration: DotDecoration(
                 width: 70,
                 height: 12,
-                color: Colors.grey,
+                color: appColors.lightGrey,
                 borderRadius: BorderRadius.circular(8),
               ),
               inActiveColorOverride: (i) {
                 return widget.data[i].isCompleted
                     ? appColors.green
-                    : Colors.grey;
+                    : appColors.lightGrey;
               },
             ),
           ),
