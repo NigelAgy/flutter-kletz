@@ -1,0 +1,2 @@
+ALTER TABLE verification_code
+ADD COLUMN created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
