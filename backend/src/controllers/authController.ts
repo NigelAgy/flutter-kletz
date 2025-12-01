@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { Prisma } from "../generated/prisma/client";
 import prisma from "../prisma";
 import crypto from "crypto";
 import {
@@ -8,6 +9,13 @@ import {
 } from "../utils/tokenUtils";
 import { ENV } from "../config/env";
 import { ChallengeType } from "../constants/databaseConstants";
+import {
+  MINIMUM_AGE,
+  VERIFICATION_CODE_EXPIRES_AT,
+} from "../constants/defualtValues";
+import bcrypt from "bcrypt";
+import { generateVerificationCode } from "../utils/emailServiceUtils";
+import { sendVerificationEmail } from "../services/emailService";
 
 /**
  * Helper to compute expiry time for refresh session (Date)
@@ -24,120 +32,111 @@ function computeRefreshExpiry() {
 }
 
 /**
- * Register
- * Used to handle the POST /api/auth/register
- * @param req object containing incoming request details
- * @param res
- * body: { email, username }
+ * Handles user registration
+ *
+ * Endpoint: POST /api/auth/register
+ *
+ * @param {Request} req - Express request object for incoming request details.
+ * @param {Response} res - Express response object for sending back HTTP response.
+ *
+ * @returns {Promise<Response>} The response object with status and message.
  */
 export const register = async (req: Request, res: Response) => {
-  const { email, username } = req.body;
-  if (!email || !username)
-    return res.status(400).json({ message: "email and username required" });
-
-  const emailNormalized = String(email).trim().toLowerCase();
-
-  // up-front check
-  const existing = await prisma.user.findUnique({
-    where: { email: emailNormalized },
-  });
-
-  if (existing)
+  const { email, username, birthdate } = req.body;
+  if (!email || !username || !birthdate)
     return res
       .status(400)
-      .json({ message: "User with this email already exists" });
+      .json({ message: "email, username or birthdate is missing" });
 
-  const user = await prisma.user.create({
-    data: {
-      email: emailNormalized,
-      username: String(username).trim(),
-    },
-  });
-
-  try {
-    // Assigns the daily challenge (the one marked with title = 'Say Hello')
-    const dailyChallenge = await prisma.challenge.findFirst({
-      where: { title: "Say Hello" },
+  const birthdateObject = new Date(birthdate);
+  if (isNaN(birthdateObject.valueOf())) {
+    return res.status(400).json({
+      message: "Invalid birthdate format",
     });
-
-    if (dailyChallenge) {
-      await prisma.userChallenge.create({
-        data: {
-          user_id: user.id,
-          challenge_id: dailyChallenge.id,
-          challenge_points: dailyChallenge.points,
-          challenge_title: dailyChallenge.title,
-          completed: false,
-          type: ChallengeType.Daily,
-        },
-      });
-    }
-
-    // Assigns one random personal challenge
-    const personalChallenge = await prisma.$queryRawUnsafe<
-      { id: string; points: number; title: string }[]
-    >(
-      `SELECT id, points, title FROM challenge
-       WHERE title <> 'Say Hello'
-       ORDER BY random()
-       LIMIT 1`
-    );
-
-    if (personalChallenge.length > 0) {
-      const ch = personalChallenge[0]!;
-      await prisma.userChallenge.create({
-        data: {
-          user_id: user.id,
-          challenge_id: ch.id,
-          challenge_points: ch.points,
-          challenge_title: ch.title,
-          completed: false,
-          type: ChallengeType.Personal,
-        },
-      });
-    }
-
-    // Assigns 4 random extra challenges (not 'Say Hello' or the personal one)
-    await prisma.$executeRawUnsafe(`
-      INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
-      SELECT '${user.id}', ch.id, ch.points, ch.title, false, 'random'
-      FROM challenge ch
-      WHERE ch.title <> 'Say Hello'
-        AND ch.id NOT IN (
-          SELECT uc.challenge_id FROM user_challenge uc WHERE uc.user_id = '${user.id}'
-        )
-      ORDER BY random()
-      LIMIT 4;
-    `);
-  } catch (err) {
-    console.error("Error assigning challenges:", err);
   }
 
-  // create session (refresh token stored in auth_session table)
-  const refreshToken = generateRefreshToken(user.id);
-  const accessToken = generateAccessToken(user.id);
+  const today = new Date();
+  let age = today.getFullYear() - birthdateObject.getFullYear();
 
-  const userAgent = req.headers["user-agent"] ?? null;
-  const expiresAt = computeRefreshExpiry();
+  if (
+    today.getMonth() < birthdateObject.getMonth() ||
+    (today.getMonth() === birthdateObject.getMonth() &&
+      today.getDate() < birthdateObject.getDate())
+  ) {
+    age--;
+  }
 
-  await prisma.authSession.create({
-    data: {
-      user_id: user.id,
-      refresh_token: refreshToken,
-      user_agent: userAgent as string | null,
-      expires_at: expiresAt,
+  if (age < MINIMUM_AGE)
+    return res.status(400).json({
+      message: `User must be at least ${MINIMUM_AGE} years old`,
+    });
+
+  const emailNormalized = String(email).trim().toLowerCase();
+  let user = await prisma.user.findUnique({
+    where: {
+      email: emailNormalized,
     },
   });
 
-  return res.status(201).json({
-    user: {
-      id: user.id,
-      email: user.email,
-      username: user.username,
-      total_points: user.total_points,
+  if (user && user.verified) {
+    return res
+      .status(409)
+      .json({ message: "User with this email already exists" });
+  }
+
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        email: emailNormalized,
+        username: String(username).trim(),
+        birthdate: birthdateObject,
+        verified: false,
+        streak: 0,
+      },
+    });
+  }
+
+  const normalizedUsername = String(username).trim();
+  if (user.username !== normalizedUsername) {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: { username: normalizedUsername },
+    });
+  }
+
+  // Check of er ook een gebruiker bestaat met dit email maar niet verified is.
+  // Hij moet dan namelijk ook nog een verification code binnen kunnen krijgen.
+  // Stel hij ging weg mid verification process. Komt na 1 dag weer proberen met zelfde email maar misschien
+  // een andere (of dezelfde) gebruikersnaam.
+
+  // Keep this commented out untill cron jobs are implemented.
+  // assignChallenges(user)
+
+  // GENERATE VERIFICATION CODE AND STORE IN DB
+  const saltRounds = 10;
+  const code = generateVerificationCode();
+  const codeHash = await bcrypt.hash(code, saltRounds);
+
+  const verificationCode = await prisma.verification_code.create({
+    data: {
+      user_id: user.id,
+      code_hash: codeHash,
+      expires_at: VERIFICATION_CODE_EXPIRES_AT(),
+      used: false,
+      user_agent: req.headers["user-agent"] || null,
     },
-    accessToken,
-    refreshToken,
+  });
+
+  // SEND VERIFICATION EMAIL TO USER WITH VERIFICATION CODE
+  const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
+  if (!sentSuccessful)
+    return res.status(500).json({
+      message: "Failed to sent verification email",
+    });
+
+  return res.status(200).json({
+    verificationSent: true,
+    expires_at: verificationCode.expires_at,
   });
 };
 
@@ -293,3 +292,64 @@ export const me = async (req: any, res: Response) => {
     total_points: user.total_points,
   });
 };
+
+async function assignChallenges(user: Prisma.userGetPayload<{}>) {
+  try {
+    // Assigns the daily challenge (the one marked with title = 'Say Hello')
+    const dailyChallenge = await prisma.challenge.findFirst({
+      where: { title: "Say Hello" },
+    });
+
+    if (dailyChallenge) {
+      await prisma.userChallenge.create({
+        data: {
+          user_id: user.id,
+          challenge_id: dailyChallenge.id,
+          overwritten_points: dailyChallenge.points,
+          challenge_title: dailyChallenge.title,
+          completed: false,
+          type: ChallengeType.Daily,
+        },
+      });
+    }
+
+    // Assigns one random personal challenge
+    const personalChallenge = await prisma.$queryRawUnsafe<
+      { id: string; points: number; title: string }[]
+    >(
+      `SELECT id, points, title FROM challenge
+       WHERE title <> 'Say Hello'
+       ORDER BY random()
+       LIMIT 1`
+    );
+
+    if (personalChallenge.length > 0) {
+      const ch = personalChallenge[0]!;
+      await prisma.userChallenge.create({
+        data: {
+          user_id: user.id,
+          challenge_id: ch.id,
+          overwritten_points: ch.points,
+          challenge_title: ch.title,
+          completed: false,
+          type: ChallengeType.Personal,
+        },
+      });
+    }
+
+    // Assigns 4 random extra challenges (not 'Say Hello' or the personal one)
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
+      SELECT '${user.id}', ch.id, ch.points, ch.title, false, 'random'
+      FROM challenge ch
+      WHERE ch.title <> 'Say Hello'
+        AND ch.id NOT IN (
+          SELECT uc.challenge_id FROM user_challenge uc WHERE uc.user_id = '${user.id}'
+        )
+      ORDER BY random()
+      LIMIT 4;
+    `);
+  } catch (err) {
+    console.error("Error assigning challenges:", err);
+  }
+}
