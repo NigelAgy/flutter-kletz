@@ -1,0 +1,8 @@
+stages:
+  - test
+
+test_job:
+  stage: test
+  script:
+    - echo "Pipeline is working!"
+  timeout: 30m
