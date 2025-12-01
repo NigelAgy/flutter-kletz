@@ -35,17 +35,18 @@ model Challenge {
 }
 
 model UserChallenge {
-  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id          String    @db.Uuid
-  challenge_id     String    @db.Uuid
-  challenge_points Int?
-  completed        Boolean   @default(false)
-  deadline         DateTime? @db.Timestamptz(6)
-  type             String    @db.VarChar(50)
-  challenge_title  String    @default("") @db.VarChar(255)
-  challenge        Challenge @relation(fields: [challenge_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_challenge")
-  user             user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_user")
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id            String    @db.Uuid
+  challenge_id       String    @db.Uuid
+  overwritten_points Int?
+  completed          Boolean   @default(false)
+  deadline           DateTime? @db.Timestamptz(6)
+  type               String    @db.VarChar(50)
+  challenge_title    String    @default("") @db.VarChar(255)
+  challenge          Challenge @relation(fields: [challenge_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_challenge")
+  user               user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_uc_user")
 
+  @@unique([user_id, challenge_id, type], map: "uc_user_challenge_unique")
   @@index([challenge_id], map: "idx_user_challenge_challenge")
   @@index([challenge_title], map: "idx_user_challenge_title")
   @@index([user_id], map: "idx_user_challenge_user")
@@ -59,6 +60,7 @@ model History {
   type         String?   @db.VarChar(50)
   completed_at DateTime? @db.Timestamptz(6)
   points       Int?
+  rating       Int?
   challenge    Challenge @relation(fields: [challenge_id], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "fk_history_challenge")
   user         user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_history_user")
 
@@ -78,33 +80,25 @@ model UserLocation {
   @@map("user_location")
 }
 
-model ConnectionRequest {
-  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  from_user_id String    @db.Uuid
-  to_user_id   String    @db.Uuid
-  status       String?   @db.VarChar(50)
-  created_at   DateTime? @db.Timestamptz(6)
-  expires_at   DateTime? @db.Timestamptz(6)
-  fromUser     user      @relation("FromUser", fields: [from_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connreq_from")
-  toUser       user      @relation("ToUser", fields: [to_user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connreq_to")
-
-  @@index([from_user_id], map: "idx_connreq_from")
-  @@index([to_user_id], map: "idx_connreq_to")
-  @@map("connection_request")
-}
-
 model ConnectionSession {
-  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_1_id  String            @db.Uuid
-  user_2_id  String            @db.Uuid
-  started_at DateTime?         @db.Timestamptz(6)
-  ended_at   DateTime?         @db.Timestamptz(6)
-  photos     ConnectionPhoto[]
-  user1      user              @relation("User1", fields: [user_1_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user1")
-  user2      user              @relation("User2", fields: [user_2_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user2")
+  id                                         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_from_id                               String             @db.Uuid
+  user_to_id                                 String             @db.Uuid
+  started_at                                 DateTime?          @db.Timestamptz(6)
+  ended_at                                   DateTime?          @db.Timestamptz(6)
+  status                                     String?            @db.VarChar(50)
+  challenge_id                               String?            @db.Uuid
+  user_from_status                           connection_status?
+  user_to_status                             connection_status?
+  user_1_picture_id                          String?            @db.Uuid
+  user_2_picture_id                          String?            @db.Uuid
+  exp_at                                     DateTime?          @db.Timestamptz(6)
+  photos                                     ConnectionPhoto[]
+  user_connection_session_user_from_idTouser user               @relation("connection_session_user_from_idTouser", fields: [user_from_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user1")
+  user_connection_session_user_to_idTouser   user               @relation("connection_session_user_to_idTouser", fields: [user_to_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_connsess_user2")
 
-  @@index([user_1_id], map: "idx_connsess_user1")
-  @@index([user_2_id], map: "idx_connsess_user2")
+  @@index([user_from_id], map: "idx_connsess_user1")
+  @@index([user_to_id], map: "idx_connsess_user2")
   @@map("connection_session")
 }
 
@@ -131,17 +125,41 @@ model spatial_ref_sys {
 }
 
 model user {
-  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  username         String              @db.VarChar(255)
-  email            String?             @unique(map: "user_email_unique") @db.VarChar(320)
-  total_points     Int                 @default(0)
-  sessions         AuthSession[]       @relation("UserSessions")
-  sentPhotos       ConnectionPhoto[]   @relation("SenderUser")
-  sentRequests     ConnectionRequest[] @relation("FromUser")
-  receivedRequests ConnectionRequest[] @relation("ToUser")
-  sessions1        ConnectionSession[] @relation("User1")
-  sessions2        ConnectionSession[] @relation("User2")
-  histories        History[]
-  challenges       UserChallenge[]
-  userLocation     UserLocation?
+  id                                                       String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  username                                                 String              @db.VarChar(255)
+  email                                                    String?             @unique(map: "user_email_unique") @db.VarChar(320)
+  total_points                                             Int                 @default(0)
+  verified                                                 Boolean?
+  push_message_token                                       String?             @db.VarChar(255)
+  object_link_profile                                      String?
+  streak                                                   Int?
+  updated_at                                               DateTime?           @db.Timestamptz(6)
+  created_at                                               DateTime?           @db.Timestamptz(6)
+  birthdate                                                DateTime?           @db.Date
+  sessions                                                 AuthSession[]       @relation("UserSessions")
+  sentPhotos                                               ConnectionPhoto[]   @relation("SenderUser")
+  connection_session_connection_session_user_from_idTouser ConnectionSession[] @relation("connection_session_user_from_idTouser")
+  connection_session_connection_session_user_to_idTouser   ConnectionSession[] @relation("connection_session_user_to_idTouser")
+  histories                                                History[]
+  challenges                                               UserChallenge[]
+  userLocation                                             UserLocation?
+  verification_code                                        verification_code[]
+}
+
+model verification_code {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  code_hash  String
+  user_agent String?
+  expires_at DateTime? @db.Timestamptz(6)
+  used       Boolean?
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  user       user      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_verifcode_user")
+}
+
+enum connection_status {
+  pending
+  accepted
+  done
+  cancelled
 }
