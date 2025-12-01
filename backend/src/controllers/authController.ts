@@ -104,11 +104,6 @@ export const register = async (req: Request, res: Response) => {
     });
   }
 
-  // Check of er ook een gebruiker bestaat met dit email maar niet verified is.
-  // Hij moet dan namelijk ook nog een verification code binnen kunnen krijgen.
-  // Stel hij ging weg mid verification process. Komt na 1 dag weer proberen met zelfde email maar misschien
-  // een andere (of dezelfde) gebruikersnaam.
-
   // Keep this commented out untill cron jobs are implemented.
   // assignChallenges(user)
 
@@ -171,6 +166,80 @@ export const login = async (req: Request, res: Response) => {
   });
 
   return res.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      total_points: user.total_points,
+    },
+    accessToken,
+    refreshToken,
+  });
+};
+
+export const verifyCode = async (req: Request, res: Response) => {
+  const { email, code } = req.body;
+  if (!email || !code)
+    return res
+      .status(400)
+      .json({ message: "email or verification is missing." });
+
+  const emailNormalized = String(email).trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { email: emailNormalized },
+  });
+  if (!user) return res.status(400).json({ message: "user not found" });
+
+  const verificationCode = await prisma.verification_code.findFirst({
+    where: { user_id: user.id },
+    orderBy: { created_at: "desc" },
+  });
+
+  if (!verificationCode)
+    return res.status(400).json({ message: "Verification code not found" });
+
+  if (verificationCode.used)
+    return res.status(400).json({ message: "Verification code is used" });
+
+  if (
+    verificationCode.expires_at &&
+    verificationCode.expires_at.getTime() < Date.now()
+  ) {
+    return res.status(400).json({ message: "Verification code expired" });
+  }
+
+  const isValid = await bcrypt.compare(code, verificationCode.code_hash);
+  if (!isValid)
+    return res.status(400).json({ message: "invalid verification code" });
+
+  await prisma.$transaction([
+    prisma.verification_code.update({
+      where: { id: verificationCode.id },
+      data: { used: true },
+    }),
+    prisma.user.update({
+      where: { id: user.id },
+      data: { verified: true },
+    }),
+  ]);
+
+  const refreshToken = generateRefreshToken(user.id);
+  const accessToken = generateAccessToken(user.id);
+
+  const userAgent = req.headers["user-agent"] ?? null;
+  const expiresAt = computeRefreshExpiry();
+
+  await prisma.authSession.create({
+    data: {
+      user_id: user.id,
+      refresh_token: refreshToken,
+      user_agent: userAgent as string | null,
+      expires_at: expiresAt,
+    },
+  });
+
+  return res.status(201).json({
     user: {
       id: user.id,
       email: user.email,
