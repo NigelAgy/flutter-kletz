@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/screens/register_screen.dart';
 import 'package:frontend/widgets/loading_button.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
+
+import '../models/user.dart';
+import '../viewModels/auth_state.dart';
+import '../viewModels/user_state.dart';
 
 class VerifyCodeScreen extends StatefulWidget {
   final String email;
@@ -11,7 +17,7 @@ class VerifyCodeScreen extends StatefulWidget {
   const VerifyCodeScreen({
     super.key,
     required this.email,
-    required this.fromRegister
+    required this.fromRegister,
   });
 
   @override
@@ -21,36 +27,38 @@ class VerifyCodeScreen extends StatefulWidget {
 class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   final TextEditingController codeController = TextEditingController();
 
-
-
   @override
   void dispose() {
-    codeController.dispose(); // Always dispose controllers
+    codeController.dispose();
     super.dispose();
   }
 
   void navigateBack() {
-    if(widget.fromRegister == false){
+    if (!widget.fromRegister) {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context) => EmailEntryScreen()),
       );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => RegisterScreen(email: widget.email)),
+      );
     }
-    else{
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => RegisterScreen(email: widget.email)),
-        );
-    }
-
   }
 
-  void submitCode(String code) {
-    print("Submitted code: $code");
+  void navigateToChallengeScreen(){
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+          builder: (context) => ChallengesScreen()),
+    );
   }
 
-  void resendCode(){
+  void resendCode() {
     print("We've resent your code to: ${widget.email}");
+    // You can add actual resend logic later
   }
 
   @override
@@ -105,45 +113,77 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                       horizontal: 20,
                       vertical: 40,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(
-                          "We've sent an email with your code to: ${widget.email}",
-                          style: const TextStyle(fontSize: 20),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 20),
-                        const Text(
-                          'Enter 5-digit code',
-                          style: TextStyle(fontSize: 30),
-                        ),
-                        const SizedBox(height: 20),
+                    child: Consumer<AuthState>(
+                      builder: (context, authState, child) {
+                        // submit code function uses read() to avoid rebuild
+                        void submitCode(String code) async {
+                          final auth = context.read<AuthState>();
+                          final userState = context.read<UserState>();
 
-                        // Pinput
-                        Pinput(
-                          controller: codeController, // bind controller
-                          length: 5,
-                          keyboardType: TextInputType.number,
-                          onCompleted: (code) {
-                            submitCode(code);
-                          },
-                        ),
+                          final response = await auth.verifyCode(code);
+                          print(response);
 
-                        const SizedBox(height: 20),
-                        LoadingButton(
-                          text: "Resend code",
-                          isLoading: false,
-                          onPressed: () =>
-                              resendCode()
-                        ),
-                        const SizedBox(height: 20),
-                        LoadingButton(
-                          text: "Back",
-                          isLoading: false,
-                          onPressed: () => navigateBack()
-                        ),
-                      ],
+                          if (response!.containsKey("error")) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(response["error"]),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                          else {
+                            final user = User.fromJson(response['user']);
+                            userState.setUser(user);
+                            navigateToChallengeScreen();
+                          }
+                        }
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            if (authState.errorMessage.isNotEmpty)
+                              Text(
+                                authState.errorMessage,
+                                style: const TextStyle(color: Colors.red),
+                              ),
+                            Text(
+                              "We've sent an email with your code to: ${widget.email}",
+                              style: const TextStyle(fontSize: 20),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 20),
+                            const Text(
+                              'Enter 5-digit code',
+                              style: TextStyle(fontSize: 30),
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Pinput
+                            Pinput(
+                              controller: codeController,
+                              length: 5,
+                              keyboardType: TextInputType.number,
+                              onCompleted: (code) {
+                                submitCode(code);
+                              },
+                            ),
+                            const SizedBox(height: 20),
+
+                            LoadingButton(
+                              text: "Resend code",
+                              isLoading: authState.isLoading,
+                              onPressed: () => resendCode(),
+                            ),
+                            const SizedBox(height: 20),
+
+                            LoadingButton(
+                              text: "Back",
+                              isLoading: false,
+                              onPressed: () => navigateBack(),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),

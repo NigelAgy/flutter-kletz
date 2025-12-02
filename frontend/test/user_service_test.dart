@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:frontend/services/user_service.dart';
+import 'package:frontend/services/auth_service.dart';
 
 void main() {
   group("UserService Tests", () {

@@ -1,5 +1,5 @@
 import 'package:flutter/cupertino.dart';
-import 'package:frontend/services/user_service.dart';
+import 'package:frontend/services/auth_service.dart';
 
 class AuthState extends ChangeNotifier {
   String email = "";
@@ -128,6 +128,7 @@ class AuthState extends ChangeNotifier {
 
     } catch (e) {
       errorMessage = e.toString();
+      print(errorMessage);
       return false;
 
     } finally {
@@ -135,4 +136,39 @@ class AuthState extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<Map<String, dynamic>?> verifyCode(String code) async {
+    if (code.trim().isEmpty) {
+      errorMessage = "Verification code cannot be empty.";
+      notifyListeners();
+      return null;
+    }
+
+    try {
+      loading();
+      final res = await UserService().verifyCode(email, code);
+
+      if (res.containsKey("error")) {
+        errorMessage = res["error"];
+        return null;
+      }
+
+      // Clear any previous error
+      errorMessage = "";
+      notifyListeners();
+
+      return {
+        'user': res['user'],
+        'accessToken': res['accessToken'],
+        'refreshToken': res['refreshToken'],
+      };
+    } catch (e) {
+      errorMessage = "Unexpected error: ${e.toString()}";
+      notifyListeners();
+      return null;
+    } finally {
+      notLoading();
+    }
+  }
+
 }

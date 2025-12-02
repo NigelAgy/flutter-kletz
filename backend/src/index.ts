@@ -24,12 +24,8 @@ app.get("/", (_, res: Response) => {
   res.send("home url");
 });
 
-const options = {
-  key: fs.readFileSync(path.join(__dirname, "/../cert/localhost-key.pem")),
-  cert: fs.readFileSync(path.join(__dirname, "/../cert/localhost.pem")),
-};
 
-const server = https.createServer(options, app);
-server.listen(ENV.PORT, () => {
-  console.log(`App listening on https://localhost:${ENV.PORT}`);
+
+app.listen(ENV.PORT, () => {
+  console.log(`App listening on http://localhost:${ENV.PORT}`);
 });

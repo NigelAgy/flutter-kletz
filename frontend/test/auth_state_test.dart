@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/viewModels/auth_state.dart';
-import 'package:frontend/services/user_service.dart';
+import 'package:frontend/services/auth_service.dart';
 
 
 class MockRegisterService extends UserService {
