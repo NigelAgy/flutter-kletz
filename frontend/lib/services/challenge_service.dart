@@ -1,37 +1,58 @@
-import 'dart:ffi';
+import 'package:dio/dio.dart';
+import 'api_client.dart';
+import 'token_storage.dart';
 
-import 'package:frontend/models/weekly_challenge_item.dart';
-import 'package:frontend/screens/challenges_screen.dart';
+class ChallengeService {
+  final Dio _dio = ApiClient().dio;
 
-WeeklyChallengeItem challenge1 = WeeklyChallengeItem(
-    1,
-    "Ask someone what they’re into outside of work/school.",
-    true
-);
+  // -------------------------
+  // GET PERSONAL CHALLENGE
+  // -------------------------
+  Future<Map<String, dynamic>> getPersonalChallenges(String userId) async {
+    try {
+      final response = await _dio.get('/challenges/personal',
+          queryParameters: {'userId': userId}
+      );
+      return response.data;
+    } on DioException catch (e) {
+      if (e.response != null && e.response!.statusCode == 404) {
+        return {'error': e.response!.data['message'] ?? 'Personal challenge not found'};
+      }
+      return {'error': e.response?.data['message'] ?? e.message};
+    }
+  }
 
-WeeklyChallengeItem challenge2 = WeeklyChallengeItem(
-    2,
-    "Give someone a genuine non-physical compliment.",
-    false
-);
+  // -------------------------
+  // GET DAILY CHALLENGE
+  // -------------------------
+  Future<Map<String, dynamic>> getDailyChallenge() async {
+    try {
+      final response = await _dio.get('/challenges/daily');
+      return response.data;
+    } on DioException catch (e) {
+      if (e.response != null && e.response!.statusCode == 404) {
+        return {'error': e.response!.data['message'] ?? 'Daily challenge not found'};
+      }
+      return {'error': e.response?.data['message'] ?? e.message};
+    }
+  }
 
-WeeklyChallengeItem challenge3 = WeeklyChallengeItem(
-    3,
-    "Ask a stranger for a quick recommendation.",
-    false
-);
-
-WeeklyChallengeItem challenge4 = WeeklyChallengeItem(
-    4,
-    "Ask someone what they do for work or study.",
-    false
-);
-
-List<WeeklyChallengeItem> challengesData = [
-  challenge1,
-  challenge2,
-  challenge3,
-  challenge4,
-];
-
-
+  // -------------------------
+  // GET RANDOM CHALLENGES
+  // -------------------------
+  Future<List<Map<String, dynamic>>> getRandomChallenges() async {
+    try {
+      final response = await _dio.get('/challenges/random');
+      if (response.data is List) {
+        return List<Map<String, dynamic>>.from(response.data);
+      } else {
+        return [];
+      }
+    } on DioException catch (e) {
+      if (e.response != null && e.response!.statusCode == 404) {
+        return [];
+      }
+      return [];
+    }
+  }
+}

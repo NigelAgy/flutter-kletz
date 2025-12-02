@@ -121,6 +121,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                           final userState = context.read<UserState>();
 
                           final response = await auth.verifyCode(code);
+                          print("I am here");
                           print(response);
 
                           if (response!.containsKey("error")) {

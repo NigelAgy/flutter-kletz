@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/models/weekly_challenge_item.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
+import 'package:provider/provider.dart';
+import '../models/user.dart';
+import '../viewModels/user_state.dart';
 import '../widgets/weekly_challenge_card.dart';
 import '../services/challenge_service.dart';
 
@@ -10,26 +13,50 @@ class ChallengesScreen extends StatefulWidget {
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
-  List<WeeklyChallengeItem> data = challengesData;
+  List<WeeklyChallengeItem> challenges = [];
+  bool _hasLoadedChallenge = false; // prevent multiple fetches
 
-  WeeklyChallengeItem getWeeklyChallengeItem(int id){
-     return data.firstWhere((c) => c.id == id);
+  // Async method to fetch the challenge
+  void _loadPersonalChallenge(String userId) async {
+    ChallengeService service = ChallengeService();
+    final data = await service.getPersonalChallenges(userId);
+    if (!data.containsKey('error')) {
+      final personalChallenge = WeeklyChallengeItem.fromJson(data);
+      setState(() {
+        challenges = [personalChallenge];
+      });
+    } else {
+      print('Error fetching challenge: ${data['error']}');
+    }
   }
 
-  void onClickDone(int id){
+  WeeklyChallengeItem getWeeklyChallengeItem(String id){
+    return challenges.firstWhere((c) => c.id == id);
+  }
+
+  void onClickDone(String id){
     setState(() {
-      WeeklyChallengeItem challenge = getWeeklyChallengeItem(id);
-      challenge.setIsCompleted();// Use toggleCompleted() instead of your broken setIsCompleted
+      //final challenge = getWeeklyChallengeItem(id);
+      //challenge.setIsCompleted();
     });
   }
 
   void onIndexChanged(int newIndex){
-   print(data[newIndex]);
+    print(challenges[newIndex]);
   }
-
 
   @override
   Widget build(BuildContext context) {
+    final userState = context.watch<UserState>();
+    final user = userState.user;
+    final userId = user?.id;
+
+    // Only fetch if user exists and we haven't loaded the challenge yet
+    if (userId != null && !_hasLoadedChallenge) {
+      _hasLoadedChallenge = true; // mark as fetched
+      _loadPersonalChallenge(userId);
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Container(
@@ -48,10 +75,14 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             ),
             SizedBox(height: 60),
             DailyChallengeContainer(),
-            WeeklyChallengeCard(challengesData, 0, onClickDone, onIndexChanged),
+            if (challenges.isNotEmpty)
+              WeeklyChallengeCard(challenges, 0, onClickDone as ValueChanged<int>, onIndexChanged)
+            else
+              CircularProgressIndicator(),
           ],
         ),
       ),
     );
   }
 }
+

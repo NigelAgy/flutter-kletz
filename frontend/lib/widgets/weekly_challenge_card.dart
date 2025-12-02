@@ -152,7 +152,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                 backgroundColor: const Color(0xFF2F793A),
                 onPressed: () {
                   setState(() {
-                    widget.onClickDone(widget.data[currentIndex].id);
+                    //widget.onClickDone(widget.data[currentIndex].id);
                   });
                 },
               ),
