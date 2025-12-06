@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client";
+import { assignInitialChallenges } from "../services/authService";
 import prisma from "../prisma";
 import crypto from "crypto";
 import {
@@ -227,6 +228,15 @@ export const verifyCode = async (req: Request, res: Response) => {
     }),
   ]);
 
+  const alreadyHasChallenges = await prisma.userChallenge.count({
+    where: { user_id: user.id },
+  });
+
+  if (alreadyHasChallenges === 0) {
+    await assignInitialChallenges(user);
+  }
+
+  // TOKEN ASSIGNMENT
   const refreshToken = generateRefreshToken(user.id);
   const accessToken = generateAccessToken(user.id);
 
@@ -364,64 +374,3 @@ export const me = async (req: any, res: Response) => {
     total_points: user.total_points,
   });
 };
-
-async function assignChallenges(user: Prisma.userGetPayload<{}>) {
-  try {
-    // Assigns the daily challenge (the one marked with title = 'Say Hello')
-    const dailyChallenge = await prisma.challenge.findFirst({
-      where: { title: "Say Hello" },
-    });
-
-    if (dailyChallenge) {
-      await prisma.userChallenge.create({
-        data: {
-          user_id: user.id,
-          challenge_id: dailyChallenge.id,
-          overwritten_points: dailyChallenge.points,
-          challenge_title: dailyChallenge.title,
-          completed: false,
-          type: ChallengeType.Daily,
-        },
-      });
-    }
-
-    // Assigns one random personal challenge
-    const personalChallenge = await prisma.$queryRawUnsafe<
-      { id: string; points: number; title: string }[]
-    >(
-      `SELECT id, points, title FROM challenge
-       WHERE title <> 'Say Hello'
-       ORDER BY random()
-       LIMIT 1`
-    );
-
-    if (personalChallenge.length > 0) {
-      const ch = personalChallenge[0]!;
-      await prisma.userChallenge.create({
-        data: {
-          user_id: user.id,
-          challenge_id: ch.id,
-          overwritten_points: ch.points,
-          challenge_title: ch.title,
-          completed: false,
-          type: ChallengeType.Personal,
-        },
-      });
-    }
-
-    // Assigns 4 random extra challenges (not 'Say Hello' or the personal one)
-    await prisma.$executeRawUnsafe(`
-      INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
-      SELECT '${user.id}', ch.id, ch.points, ch.title, false, 'random'
-      FROM challenge ch
-      WHERE ch.title <> 'Say Hello'
-        AND ch.id NOT IN (
-          SELECT uc.challenge_id FROM user_challenge uc WHERE uc.user_id = '${user.id}'
-        )
-      ORDER BY random()
-      LIMIT 4;
-    `);
-  } catch (err) {
-    console.error("Error assigning challenges:", err);
-  }
-}
