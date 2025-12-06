@@ -2,10 +2,16 @@ import { Prisma } from "../generated/prisma/client";
 import prisma from "../prisma";
 import { ChallengeType } from "../constants/databaseConstants";
 
+/**
+ * Assigns initial challenges (daily, weekly, extra) to a new user.
+ *
+ * @param {Prisma.userGetPayload<{}>} user - The user to assign challenges to.
+ * @returns {Promise<boolean>} Returns true if challenges were assigned successfully.
+ */
 export async function assignInitialChallenges(
   user: Prisma.userGetPayload<{}>
 ): Promise<boolean> {
-  // ASSIGN DAILY CHALLENGE
+  // Assign daily challenge.
   const dailyChallenge = await prisma.daily_challenge_state.findFirst({});
 
   if (!dailyChallenge) return false;
@@ -27,7 +33,7 @@ export async function assignInitialChallenges(
     },
   });
 
-  // ASSIGN PERSONAL/WEEKLY
+  // Assign personal/weekly challenges.
   const availableChallenges = await prisma.challenge.findMany({
     where: {
       id: { not: dailyChallenge.challenge_id },
@@ -52,7 +58,7 @@ export async function assignInitialChallenges(
     });
   }
 
-  // ASSIGN ALL/EXTRA CHALLENGES
+  // Assign all/extra challenges.
   const allChallenges = await prisma.challenge.findMany({
     select: { id: true, title: true, points: true },
   });
