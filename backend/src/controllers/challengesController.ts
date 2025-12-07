@@ -70,14 +70,13 @@ export const random = async (req: Request, res: Response) => {
 export const completeChallenge = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
-
+  // Checking if userChallengeId exists, is valid and couples back to correct user.
   const userChallengeId = req.params.userChallengeId;
   if (!userChallengeId)
     return res.status(400).json({
       message: "User challenge id must exist as route parameter",
     });
 
-  console.log(userChallengeId);
   const userChallenge = await prisma.userChallenge.findUnique({
     where: { id: userChallengeId },
   });
@@ -93,6 +92,7 @@ export const completeChallenge = async (req: Request, res: Response) => {
       .json({ message: "Not authorized to complete this challenge" });
   }
 
+  // Updating the userChallenge table and inserting a new row into history table.
   try {
     await prisma.$transaction([
       prisma.userChallenge.update({
