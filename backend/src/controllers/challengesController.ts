@@ -59,6 +59,11 @@ export const random = async (req: Request, res: Response) => {
   return res.json(challenges);
 };
 
+export const completeChallenge = async (req: Request, res: Response) => {
+  const challengeId = req.params.challengeId;
+  // Doing this now, I notice that sending the user_challenge id in the get req is a better way to handle this.
+};
+
 /**
  * Fetches all user challenges of a specific type.
  *
