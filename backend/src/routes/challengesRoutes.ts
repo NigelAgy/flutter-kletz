@@ -12,6 +12,6 @@ const router = express.Router();
 router.get("/personal", requireAuth, personal);
 router.get("/extra", requireAuth, random);
 router.get("/daily", requireAuth, daily);
-router.post("/:challengeId/complete", requireAuth, completeChallenge);
+router.post("/:userChallengeId/complete", requireAuth, completeChallenge);
 
 export default router;

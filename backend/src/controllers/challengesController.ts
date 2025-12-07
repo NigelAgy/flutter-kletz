@@ -59,9 +59,63 @@ export const random = async (req: Request, res: Response) => {
   return res.json(challenges);
 };
 
+/**
+ * Updates the user_challenge status to true and inserts a new row in the history table.
+ *
+ * Endpoint: POST /api/challenges/:userChallengeId/complete
+ *
+ * @param {Request} req - Express request containing the authenticated userId.
+ * @param {Response} res - Express response object returning information about the actions.
+ */
 export const completeChallenge = async (req: Request, res: Response) => {
-  const challengeId = req.params.challengeId;
-  // Doing this now, I notice that sending the user_challenge id in the get req is a better way to handle this.
+  // @ts-ignore
+  const { userId } = req;
+
+  const userChallengeId = req.params.userChallengeId;
+  if (!userChallengeId)
+    return res.status(400).json({
+      message: "User challenge id must exist as route parameter",
+    });
+
+  console.log(userChallengeId);
+  const userChallenge = await prisma.userChallenge.findUnique({
+    where: { id: userChallengeId },
+  });
+
+  if (!userChallenge)
+    return res.status(404).json({
+      message: "Could not find user challenge row",
+    });
+
+  if (userChallenge.user_id !== userId) {
+    return res
+      .status(403)
+      .json({ message: "Not authorized to complete this challenge" });
+  }
+
+  try {
+    await prisma.$transaction([
+      prisma.userChallenge.update({
+        where: { id: userChallengeId },
+        data: { completed: true },
+      }),
+      prisma.history.create({
+        data: {
+          user_id: userId,
+          challenge_id: userChallenge.challenge_id,
+          type: userChallenge.type,
+          completed_at: new Date(),
+          points: userChallenge.overwritten_points || 0,
+          rating: null, // for now null, will communicate with nigel to add like a rating popup before submitting
+        },
+      }),
+    ]);
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to complete challenge" });
+  }
 };
 
 /**
