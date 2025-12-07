@@ -85,7 +85,8 @@ async function getUserChallengesByType(userId: string, type: string) {
   if (!challenges || challenges.length === 0) return [];
 
   return challenges.map((uc) => ({
-    id: uc.challenge.id,
+    userChallengeId: uc.id,
+    challengeId: uc.challenge.id,
     title: uc.challenge.title,
     description: uc.challenge.description,
     points: uc.overwritten_points,
