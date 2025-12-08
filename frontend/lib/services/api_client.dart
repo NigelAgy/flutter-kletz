@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:frontend/services/token_storage.dart';
 
-const String BASE_URL = "http://10.0.2.2:4500/api/auth";
+const String BASE_URL = "http://10.0.2.2:4500/api";
 
 typedef OnUnauthorizedCallback = void Function();
 

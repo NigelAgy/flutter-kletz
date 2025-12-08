@@ -12,7 +12,7 @@ export const personal = async (req: Request, res: Response) => {
   if (challenges.length === 0)
     return res.status(404).json({ message: "Personal challenge not found" });
   console.log(challenges[0]);
-  return res.json(challenges[0]); // only one expected
+  return res.json(challenges); // only one expected
 };
 
 export const daily = async (req: Request, res: Response) => {

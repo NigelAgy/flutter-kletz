@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../viewModels/general_state.dart';
 import '../generated/l10n.dart';
 
-class HomeScreenBody extends StatelessWidget {
+class ProfileScreenBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = Provider.of<GeneralState>(context);

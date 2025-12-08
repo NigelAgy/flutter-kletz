@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/verify_code_screen.dart';
+import 'package:frontend/screens/profile_screen.dart';
+import 'package:frontend/viewModels/auth_state.dart';
+import 'package:frontend/viewModels/user_state.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'enter_email_screen.dart';
@@ -27,9 +29,23 @@ class MainNavigationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = Provider.of<GeneralState>(
-      context,
-    ); // State of the whole app : general_state.dart
+
+    final state = Provider.of<GeneralState>(context,); // State of the whole app : general_state.dart
+    final userState =  Provider.of<UserState>(context,);
+    final authState = Provider.of<AuthState>(context,);
+
+
+    // If no user, redirect to EmailEntryScreen
+    if (userState.user == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => EmailEntryScreen()),
+              (route) => false,
+        );
+      });
+      return const SizedBox.shrink();
+    }
 
     // Safe access to localizations with fallback
     final loc = S.maybeOf(context);
@@ -40,9 +56,9 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-      EmailEntryScreen(),
-      ChallengesScreen(),
       OtherUsersScreen(),
+      ChallengesScreen(),
+      ProfileScreen(),
     ];
 
     return Scaffold(
@@ -61,6 +77,15 @@ class MainNavigationScreen extends StatelessWidget {
             icon: state.languageIcon,
             onPressed: () {
               state.toggleLocale();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.black),
+            onPressed: () {
+              // Clear user
+              userState.clearUser();
+              authState.clearEmail();
+              // No need to navigate manually: MainNavigationScreen will detect user == null
             },
           ),
         ],

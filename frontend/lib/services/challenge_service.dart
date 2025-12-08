@@ -1,24 +1,31 @@
 import 'package:dio/dio.dart';
 import 'api_client.dart';
-import 'token_storage.dart';
 
 class ChallengeService {
   final Dio _dio = ApiClient().dio;
 
   // -------------------------
-  // GET PERSONAL CHALLENGE
+  // GET PERSONAL CHALLENGES
   // -------------------------
-  Future<Map<String, dynamic>> getPersonalChallenges(String userId) async {
+  Future<List<Map<String, dynamic>>> getPersonalChallenges(
+    String userId,
+  ) async {
     try {
-      final response = await _dio.get('/challenges/personal',
-          queryParameters: {'userId': userId}
+      final response = await _dio.get(
+        '/challenges/personal',
+        queryParameters: {'userId': userId},
       );
-      return response.data;
+      final List<Map<String, dynamic>> challenges = (response.data as List)
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+
+      return challenges;
     } on DioException catch (e) {
+      print(e.toString());
       if (e.response != null && e.response!.statusCode == 404) {
-        return {'error': e.response!.data['message'] ?? 'Personal challenge not found'};
+        return [];
       }
-      return {'error': e.response?.data['message'] ?? e.message};
+      return [];
     }
   }
 
@@ -31,7 +38,9 @@ class ChallengeService {
       return response.data;
     } on DioException catch (e) {
       if (e.response != null && e.response!.statusCode == 404) {
-        return {'error': e.response!.data['message'] ?? 'Daily challenge not found'};
+        return {
+          'error': e.response!.data['message'] ?? 'Daily challenge not found',
+        };
       }
       return {'error': e.response?.data['message'] ?? e.message};
     }

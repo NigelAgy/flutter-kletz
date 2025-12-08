@@ -14,7 +14,7 @@ import {
   MINIMUM_AGE,
   VERIFICATION_CODE_EXPIRES_AT,
 } from "../constants/defualtValues";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { generateVerificationCode } from "../utils/emailServiceUtils";
 import { sendVerificationEmail } from "../services/emailService";
 

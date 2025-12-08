@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
+import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/widgets/animated_boxes_screen.dart';
+import 'package:frontend/services/token_storage.dart';
 
 class StartUpScreen extends StatefulWidget {
   const StartUpScreen({super.key});
@@ -11,37 +13,43 @@ class StartUpScreen extends StatefulWidget {
 }
 
 class _StartUpScreenState extends State<StartUpScreen> {
-  final String expectedToken = 'token';
-
-  Future<String> getToken() async {
-    try {
-      await Future.delayed(const Duration(seconds: 5));
-      return 'tokenNope';
-    } catch (e) {
-      print(e);
-      return '';
-    }
-  }
-
-  Future<void> goToNextScreen() async {
-    String storageToken = await getToken();
-    if (storageToken == expectedToken) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => ChallengesScreen()),
-      );
-    } else {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => EmailEntryScreen()),
-      );
-    }
-  }
-
   @override
   void initState() {
     super.initState();
-     goToNextScreen();
+    _checkTokenAndNavigate();
+  }
+
+  Future<void> _checkTokenAndNavigate() async {
+    try {
+      // Get stored token (null if user not logged in)
+      final storedToken = await TokenStorage.getAccessToken();
+
+      // Wait a tiny bit for animation to show (optional)
+      await Future.delayed(const Duration(seconds: 1));
+
+      if (!mounted) return;
+
+      if (storedToken != null && storedToken.isNotEmpty) {
+        // Token exists → navigate to main app
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => MainNavigationScreen()),
+        );
+      } else {
+        // No token → navigate to email/login
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => EmailEntryScreen()),
+        );
+      }
+    } catch (e) {
+      // In case of error, fallback to login
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => EmailEntryScreen()),
+      );
+    }
   }
 
   @override
@@ -49,14 +57,9 @@ class _StartUpScreenState extends State<StartUpScreen> {
     return Scaffold(
       body: Center(
         child: Container(
-          color: Color(0xFFE4D9FF),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 60,
-            children: [
-              AnimatedBoxes(),
-
-            ],
+          color: const Color(0xFFE4D9FF),
+          child: const Center(
+            child: AnimatedBoxes(), // your animated splash
           ),
         ),
       ),

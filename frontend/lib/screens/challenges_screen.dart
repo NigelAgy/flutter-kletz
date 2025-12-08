@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/models/weekly_challenge_item.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
 import 'package:provider/provider.dart';
-import '../models/user.dart';
 import '../viewModels/user_state.dart';
 import '../widgets/weekly_challenge_card.dart';
 import '../services/challenge_service.dart';
@@ -20,13 +20,18 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   void _loadPersonalChallenge(String userId) async {
     ChallengeService service = ChallengeService();
     final data = await service.getPersonalChallenges(userId);
-    if (!data.containsKey('error')) {
-      final personalChallenge = WeeklyChallengeItem.fromJson(data);
+
+    if (data.isNotEmpty) {
+      // Map each challenge in the list to WeeklyChallengeItem
+      final personalChallenges = data
+          .map((challengeJson) => WeeklyChallengeItem.fromJson(challengeJson))
+          .toList();
+
       setState(() {
-        challenges = [personalChallenge];
+        challenges = personalChallenges;
       });
     } else {
-      print('Error fetching challenge: ${data['error']}');
+      print('No personal challenges found.');
     }
   }
 
@@ -44,18 +49,20 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   void onIndexChanged(int newIndex){
     print(challenges[newIndex]);
   }
+  
 
   @override
   Widget build(BuildContext context) {
-    final userState = context.watch<UserState>();
-    final user = userState.user;
-    final userId = user?.id;
+    final user = context.watch<UserState>().user!;
+    final userId = user.id;
+
 
     // Only fetch if user exists and we haven't loaded the challenge yet
-    if (userId != null && !_hasLoadedChallenge) {
+    if (!_hasLoadedChallenge) {
       _hasLoadedChallenge = true; // mark as fetched
       _loadPersonalChallenge(userId);
     }
+
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -68,6 +75,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               margin: EdgeInsets.only(right: 290),
               child: Column(
                 children: [
+                  Text(user.username),
                   Text('200'),
                   Text('points', style: TextStyle(fontWeight: FontWeight.bold)),
                 ],
@@ -76,9 +84,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             SizedBox(height: 60),
             DailyChallengeContainer(),
             if (challenges.isNotEmpty)
-              WeeklyChallengeCard(challenges, 0, onClickDone as ValueChanged<int>, onIndexChanged)
+              WeeklyChallengeCard(challenges, 0, (index) => onClickDone(challenges[index].id), onIndexChanged)
             else
-              CircularProgressIndicator(),
+              CircularProgressIndicator()
           ],
         ),
       ),
