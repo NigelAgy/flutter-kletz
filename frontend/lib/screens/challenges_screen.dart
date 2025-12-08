@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/widgets/daily_challenge_card.dart';
+//import 'package:frontend/widgets/daily_challenge_card.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
 import 'package:frontend/widgets/personal_challenge_container.dart';
 import 'package:frontend/widgets/points_streak_header.dart';   // ← ADD THIS IMPORT
 import 'package:frontend/screens/camera_permission_screen.dart';
 import 'package:frontend/screens/bluetooth_permission_screen.dart';
+import '../viewModels/extra_challenge_models.dart';
+import '../widgets/extra_challenges_section.dart';
+
 
 class ChallengesScreen extends StatefulWidget {
   @override
@@ -12,6 +15,36 @@ class ChallengesScreen extends StatefulWidget {
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
+  final List<ExtraChallengeCategory> mockCategories = [
+    ExtraChallengeCategory(
+      title: "Icebreakers",
+      items: [
+        ExtraChallengeItemModel(id: "ice1", index: 1),
+        ExtraChallengeItemModel(id: "ice2", index: 2, isCompleted: true),
+        ExtraChallengeItemModel(id: "ice3", index: 3),
+        ExtraChallengeItemModel(id: "ice4", index: 4),
+      ],
+    ),
+    ExtraChallengeCategory(
+      title: "Observation Starters",
+      items: [
+        ExtraChallengeItemModel(id: "obs1", index: 1),
+        ExtraChallengeItemModel(id: "obs2", index: 2),
+        ExtraChallengeItemModel(id: "obs3", index: 3, isCompleted: true),
+        ExtraChallengeItemModel(id: "obs4", index: 4),
+      ],
+    ),
+    ExtraChallengeCategory(
+      title: "Compliments & Positivity",
+      items: [
+        ExtraChallengeItemModel(id: "pos1", index: 1, isCompleted: true),
+        ExtraChallengeItemModel(id: "pos2", index: 2),
+        ExtraChallengeItemModel(id: "pos3", index: 3),
+        ExtraChallengeItemModel(id: "pos4", index: 4),
+      ],
+    ),
+  ];
+
 
   void _showCameraPermissionPopup() {
     showDialog(
@@ -94,6 +127,14 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                     DailyChallengeContainer(),
                     const SizedBox(height: 40),
                     PersonalChallengeContainer(),
+
+                    ExtraChallengesSection(
+                      categories: mockCategories,
+                      onClickOpen: (id) {
+                        print("Opening challenge: $id");
+                      },
+                    ),
+
 
                   ],
                 ),
