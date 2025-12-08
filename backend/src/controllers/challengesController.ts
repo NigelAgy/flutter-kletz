@@ -92,7 +92,7 @@ export const completeChallenge = async (req: Request, res: Response) => {
       .json({ message: "Not authorized to complete this challenge" });
   }
 
-  // Updating the userChallenge table and inserting a new row into history table.
+  // Updating the userChallenge and user table and inserting a new row into history table.
   try {
     await prisma.$transaction([
       prisma.userChallenge.update({
@@ -107,6 +107,14 @@ export const completeChallenge = async (req: Request, res: Response) => {
           completed_at: new Date(),
           points: userChallenge.overwritten_points || 0,
           rating: null, // for now null, will communicate with nigel to add like a rating popup before submitting
+        },
+      }),
+      prisma.user.update({
+        where: { id: userChallenge.user_id },
+        data: {
+          total_points: {
+            increment: userChallenge.overwritten_points || 0,
+          },
         },
       }),
     ]);
