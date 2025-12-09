@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/location_permission_screen.dart';
-import 'package:frontend/screens/login.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'other_users_screen.dart';
@@ -65,52 +63,7 @@ class MainNavigationScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Builder(
-        builder: (context) {
-          try {
-            return screens[state.currentIndex];
-          } catch (e) {
-            // Error boundary - catch any errors after permissions
-            return Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      size: 64,
-                      color: Colors.red,
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'An error occurred',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Error: $e',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        // Force rebuild
-                        state.setCurrentIndex(state.currentIndex);
-                      },
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-        },
-      ),
+      body: screens[state.currentIndex],
       bottomNavigationBar: BottomNavigationBar(
         showSelectedLabels: false,
         showUnselectedLabels: false,
@@ -133,7 +86,7 @@ class MainNavigationScreen extends StatelessWidget {
           BottomNavigationBarItem(
             icon: state.currentIndex == 2
                 ? _buildSafeSvgIcon('assets/icons/profile_filled.svg')
-                : _buildSafeSvgIcon('assets/icons/profile.svg'),
+                  : _buildSafeSvgIcon('assets/icons/profile.svg'),
             label: '',
           ),
         ],

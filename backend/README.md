@@ -72,7 +72,7 @@ recommended.
 First create a **data folder** to persist MinIO data outside the container
 
 Linux/macOS:
-
+p
 ```
 mkdir ~/minio-data
 ```

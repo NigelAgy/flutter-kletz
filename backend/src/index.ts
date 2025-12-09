@@ -7,8 +7,11 @@ import { ENV } from "./config/env";
 import https from "https";
 import fs from "fs";
 import path from "path";
+
 import authRoutes from "./routes/authRoutes";
 import challengesRoutes from "./routes/challengesRoutes";
+import leaderboardRoutes from "./routes/leaderboardRoutes";
+import historyRoutes from "./routes/historyRoutes";
 
 const app = express();
 
@@ -19,17 +22,13 @@ app.use(helmet());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/challenges", challengesRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/history", historyRoutes);
 
 app.get("/", (_, res: Response) => {
   res.send("home url");
 });
 
-const options = {
-  key: fs.readFileSync(path.join(__dirname, "/../cert/localhost-key.pem")),
-  cert: fs.readFileSync(path.join(__dirname, "/../cert/localhost.pem")),
-};
-
-const server = https.createServer(options, app);
-server.listen(ENV.PORT, () => {
-  console.log(`App listening on https://localhost:${ENV.PORT}`);
+app.listen(ENV.PORT, () => {
+  console.log(`App listening on http://localhost:${ENV.PORT}`);
 });

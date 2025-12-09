@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 //import 'package:frontend/widgets/daily_challenge_card.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
-import 'package:frontend/widgets/personal_challenge_container.dart';
 import 'package:frontend/widgets/points_streak_header.dart';   // ← ADD THIS IMPORT
 import 'package:frontend/screens/camera_permission_screen.dart';
 import 'package:frontend/screens/bluetooth_permission_screen.dart';
 import '../viewModels/extra_challenge_models.dart';
 import '../widgets/extra_challenges_section.dart';
-
+import 'package:frontend/models/weekly_challenge_item.dart';
+import '../widgets/weekly_challenge_card.dart';
+import '../services/challenge_service.dart';
 
 class ChallengesScreen extends StatefulWidget {
   @override
@@ -45,6 +46,22 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     ),
   ];
 
+  List<WeeklyChallengeItem> data = challengesData;
+
+  WeeklyChallengeItem getWeeklyChallengeItem(int id){
+     return data.firstWhere((c) => c.id == id);
+  }
+
+  void onClickDone(int id){
+    setState(() {
+      WeeklyChallengeItem challenge = getWeeklyChallengeItem(id);
+      challenge.setIsCompleted();// Use toggleCompleted() instead of your broken setIsCompleted
+    });
+  }
+
+  void onIndexChanged(int newIndex){
+   print(data[newIndex]);
+  }
 
   void _showCameraPermissionPopup() {
     showDialog(
@@ -126,7 +143,6 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
 
                     DailyChallengeContainer(),
                     const SizedBox(height: 40),
-                    PersonalChallengeContainer(),
 
                     ExtraChallengesSection(
                       categories: mockCategories,
@@ -135,7 +151,8 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       },
                     ),
 
-
+                    const SizedBox(height: 60),
+                    WeeklyChallengeCard(challengesData, 0, onClickDone, onIndexChanged),
                   ],
                 ),
               ),

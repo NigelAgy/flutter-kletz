@@ -2,6 +2,14 @@ import { Request, Response } from "express";
 import prisma from "../prisma";
 import { ChallengeType } from "../constants/databaseConstants";
 
+/**
+ * Returns all personal challenges for the authenticated user.
+ *
+ * Endpoint: GET /api/challenges/personal
+ *
+ * @param {Request} req - Express request containing the authenticated userId.
+ * @param {Response} res - Express response object returning the challenges.
+ */
 export const personal = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
@@ -10,30 +18,121 @@ export const personal = async (req: Request, res: Response) => {
     ChallengeType.Personal
   );
   if (challenges.length === 0)
-    return res.status(404).json({ message: "Personal challenge not found" });
-  console.log(challenges[0]);
-  return res.json(challenges[0]); // only one expected
+    return res.status(404).json({ message: "Personal challenges not found" });
+
+  return res.json(challenges);
 };
 
+/**
+ * Returns the user's daily challenge.
+ *
+ * Endpoint: GET /api/challenges/daily
+ *
+ * @param {Request} req - Express request containing the authenticated userId.
+ * @param {Response} res - Express response object returning the challenge.
+ */
 export const daily = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
   const challenges = await getUserChallengesByType(userId, ChallengeType.Daily);
   if (challenges.length === 0)
     return res.status(404).json({ message: "Daily challenge not found" });
-  return res.json(challenges[0]); // only one expected
+
+  return res.json(challenges[0]);
 };
 
+/**
+ * Returns all extra challenges for the authenticated user.
+ *
+ * Endpoint: GET /api/challenges/random
+ *
+ * @param {Request} req - Express request containing the authenticated userId.
+ * @param {Response} res - Express response object returning the challenges.
+ */
 export const random = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
   const challenges = await getUserChallengesByType(userId, ChallengeType.Extra);
   if (challenges.length === 0)
     return res.status(404).json({ message: "No extra challenges found" });
-  console.log(challenges);
-  return res.json(challenges); // 4 expected
+
+  return res.json(challenges);
 };
 
+/**
+ * Updates the user_challenge status to true and inserts a new row in the history table.
+ *
+ * Endpoint: POST /api/challenges/:userChallengeId/complete
+ *
+ * @param {Request} req - Express request containing the authenticated userId.
+ * @param {Response} res - Express response object returning information about the actions.
+ */
+export const completeChallenge = async (req: Request, res: Response) => {
+  // @ts-ignore
+  const { userId } = req;
+  // Checking if userChallengeId exists, is valid and couples back to correct user.
+  const userChallengeId = req.params.userChallengeId;
+  if (!userChallengeId)
+    return res.status(400).json({
+      message: "User challenge id must exist as route parameter",
+    });
+
+  const userChallenge = await prisma.userChallenge.findUnique({
+    where: { id: userChallengeId },
+  });
+
+  if (!userChallenge)
+    return res.status(404).json({
+      message: "Could not find user challenge row",
+    });
+
+  if (userChallenge.user_id !== userId) {
+    return res
+      .status(403)
+      .json({ message: "Not authorized to complete this challenge" });
+  }
+
+  // Updating the userChallenge and user table and inserting a new row into history table.
+  try {
+    await prisma.$transaction([
+      prisma.userChallenge.update({
+        where: { id: userChallengeId },
+        data: { completed: true },
+      }),
+      prisma.history.create({
+        data: {
+          user_id: userId,
+          challenge_id: userChallenge.challenge_id,
+          type: userChallenge.type,
+          completed_at: new Date(),
+          points: userChallenge.overwritten_points || 0,
+          rating: null, // for now null, will communicate with nigel to add like a rating popup before submitting
+        },
+      }),
+      prisma.user.update({
+        where: { id: userChallenge.user_id },
+        data: {
+          total_points: {
+            increment: userChallenge.overwritten_points || 0,
+          },
+        },
+      }),
+    ]);
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to complete challenge" });
+  }
+};
+
+/**
+ * Fetches all user challenges of a specific type.
+ *
+ * @param {string} userId - The ID of the user.
+ * @param {string} type - The type of challenges to fetch.
+ * @returns {Promise<Array>} Array of challenges with their details and completion status.
+ */
 async function getUserChallengesByType(userId: string, type: string) {
   const challenges = await prisma.userChallenge.findMany({
     where: {
@@ -48,11 +147,14 @@ async function getUserChallengesByType(userId: string, type: string) {
   if (!challenges || challenges.length === 0) return [];
 
   return challenges.map((uc) => ({
-    id: uc.challenge.id,
+    userChallengeId: uc.id,
+    challengeId: uc.challenge.id,
     title: uc.challenge.title,
     description: uc.challenge.description,
-    points: uc.challenge.points,
+    points: uc.overwritten_points,
     difficulty: uc.challenge.difficulty,
     category: uc.challenge.category,
+    completed: uc.completed,
+    deadline: uc.deadline,
   }));
 }
