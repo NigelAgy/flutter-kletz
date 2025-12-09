@@ -8,14 +8,14 @@ class ChallengeItem {
   bool isCompleted;
 
   ChallengeItem(
-      this.id,
-      this.title,
-      this.description,
-      this.points,
-      this.difficulty,
-      this.category,
-      this.isCompleted,
-      );
+    this.id,
+    this.title,
+    this.description,
+    this.points,
+    this.difficulty,
+    this.category,
+    this.isCompleted,
+  );
 
   // Toggle completion
   void setIsCompleted() {
@@ -25,13 +25,20 @@ class ChallengeItem {
   // Create from JSON
   factory ChallengeItem.fromJson(Map<String, dynamic> json) {
     return ChallengeItem(
-      json['id'] as String,
-      json['title'] as String,
-      json['description'] as String,
-      json['points'] as int,
-      json['difficulty'] as String,
-      json['category'] as String,
-      false, // default isCompleted to false
+      // Backend returns 'userChallengeId' but we use 'id' in the model
+      (json['userChallengeId'] ?? json['id'] ?? '').toString(),
+      (json['title'] ?? '').toString(),
+      (json['description'] ?? '').toString(),
+      (json['points'] is int)
+          ? json['points'] as int
+          : (json['points'] is num)
+          ? (json['points'] as num).toInt()
+          : 0,
+      (json['difficulty'] ?? '').toString(),
+      (json['category'] ?? '').toString(),
+      json['completed'] ??
+          json['isCompleted'] ??
+          false, // Backend returns 'completed'
     );
   }
 

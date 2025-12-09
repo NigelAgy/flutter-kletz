@@ -15,16 +15,57 @@ class ChallengeService {
         '/challenges/personal',
         queryParameters: {'userId': userId},
       );
-      final List<Map<String, dynamic>> challenges = (response.data as List)
-          .map((item) => Map<String, dynamic>.from(item))
-          .toList();
 
-      return challenges;
+      // Check if response is successful
+      if (response.statusCode != 200) {
+        return [];
+      }
+
+      // Safely check and convert response data
+      if (response.data == null) {
+        return [];
+      }
+
+      // Handle case where response.data might be a Map (error response)
+      if (response.data is Map) {
+        // If it's a Map, it might be an error response
+        if ((response.data as Map).containsKey('message')) {
+          return [];
+        }
+        // If it's a single challenge object, wrap it in a list
+        return [Map<String, dynamic>.from(response.data as Map)];
+      }
+
+      // Handle List response
+      if (response.data is List) {
+        return (response.data as List)
+            .map((item) {
+              if (item is Map) {
+                return Map<String, dynamic>.from(item);
+              } else {
+                // If item is not a Map, try to convert it
+                return Map<String, dynamic>.from({
+                  'error': 'Invalid item format',
+                });
+              }
+            })
+            .where(
+              (map) =>
+                  !map.containsKey('error') ||
+                  map['error'] != 'Invalid item format',
+            )
+            .toList();
+      }
+
+      return [];
     } on DioException catch (e) {
-      print(e.toString());
+      print('Error fetching personal challenges: ${e.toString()}');
       if (e.response != null && e.response!.statusCode == 404) {
         return [];
       }
+      return [];
+    } catch (e) {
+      print('Unexpected error in getPersonalChallenges: ${e.toString()}');
       return [];
     }
   }
@@ -34,7 +75,8 @@ class ChallengeService {
   // -------------------------
   Future<Map<String, dynamic>> getDailyChallenge(String userId) async {
     try {
-      final response = await _dio.get('/challenges/daily',
+      final response = await _dio.get(
+        '/challenges/daily',
         queryParameters: {'userId': userId},
       );
       return response.data;
@@ -54,22 +96,64 @@ class ChallengeService {
   Future<List<Map<String, dynamic>>> getRandomChallenges() async {
     try {
       final response = await _dio.get('/challenges/random');
-      if (response.data is List) {
-        return List<Map<String, dynamic>>.from(response.data);
-      } else {
+
+      // Check if response is successful
+      if (response.statusCode != 200) {
         return [];
       }
+
+      // Safely check and convert response data
+      if (response.data == null) {
+        return [];
+      }
+
+      // Handle case where response.data might be a Map (error response)
+      if (response.data is Map) {
+        // If it's a Map, it might be an error response
+        if ((response.data as Map).containsKey('message')) {
+          return [];
+        }
+        // If it's a single challenge object, wrap it in a list
+        return [Map<String, dynamic>.from(response.data as Map)];
+      }
+
+      // Handle List response
+      if (response.data is List) {
+        return (response.data as List)
+            .map((item) {
+              if (item is Map) {
+                return Map<String, dynamic>.from(item);
+              } else {
+                // If item is not a Map, try to convert it
+                return Map<String, dynamic>.from({
+                  'error': 'Invalid item format',
+                });
+              }
+            })
+            .where(
+              (map) =>
+                  !map.containsKey('error') ||
+                  map['error'] != 'Invalid item format',
+            )
+            .toList();
+      }
+
+      return [];
     } on DioException catch (e) {
+      print('Error fetching random challenges: ${e.toString()}');
       if (e.response != null && e.response!.statusCode == 404) {
         return [];
       }
+      return [];
+    } catch (e) {
+      print('Unexpected error in getRandomChallenges: ${e.toString()}');
       return [];
     }
   }
 
   // -------------------------
-// COMPLETE CHALLENGE
-// -------------------------
+  // COMPLETE CHALLENGE
+  // -------------------------
   Future<bool> completeChallenge(String userChallengeId) async {
     try {
       final response = await _dio.post('/challenges/$userChallengeId/complete');
