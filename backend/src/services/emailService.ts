@@ -1,38 +1,19 @@
-import nodemailer from "nodemailer";
-import { ENV } from "../config/env";
-import {
-  VERIFICATION_BODY,
-  VERIFICATION_SUBJECT,
-} from "../constants/defualtValues";
-
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  auth: {
-    user: ENV.EMAIL_USER,
-    pass: ENV.EMAIL_PASS,
-  },
-  secure: true,
-  port: ENV.SMTP_SECURE_PORT,
-});
+// Email service - currently logs verification codes instead of sending emails
 
 export async function sendVerificationEmail(
   receiver: string,
   code: string
 ): Promise<boolean> {
   try {
-    const info = await transporter.sendMail({
-      from: `"Kletz" <${ENV.EMAIL_USER}>`,
-      to: receiver,
-      subject: VERIFICATION_SUBJECT,
-      text: `${VERIFICATION_BODY} ${code}`,
-      html: `<p>${VERIFICATION_BODY} <b>${code}</b></p>`,
-    });
-
-    console.log("Message sent: %s", info.messageId);
+    // Log verification code instead of sending email
+    console.log("=".repeat(50));
+    console.log(`📧 Verification code for ${receiver}:`);
+    console.log(`   Code: ${code}`);
+    console.log("=".repeat(50));
 
     return true;
   } catch (err) {
-    console.error("Error while sending mail", err);
+    console.error("Error while logging verification code", err);
     return false;
   }
 }

@@ -86,7 +86,7 @@ class MainNavigationScreen extends StatelessWidget {
           BottomNavigationBarItem(
             icon: state.currentIndex == 2
                 ? _buildSafeSvgIcon('assets/icons/profile_filled.svg')
-                  : _buildSafeSvgIcon('assets/icons/profile.svg'),
+                : _buildSafeSvgIcon('assets/icons/profile.svg'),
             label: '',
           ),
         ],

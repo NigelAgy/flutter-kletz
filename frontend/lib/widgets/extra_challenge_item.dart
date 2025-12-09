@@ -1,45 +1,84 @@
 import 'package:flutter/material.dart';
+import '../viewModels/extra_challenge_models.dart';
 
 class ExtraChallengeItem extends StatelessWidget {
-  final String id;
-  final int index;
-  final bool isCompleted;
-  final Function(String id) onClickOpen;
+  final ExtraChallengeItemModel item;
+  final Function(ExtraChallengeItemModel item) onClickOpen;
 
   const ExtraChallengeItem({
     super.key,
-    required this.id,
-    required this.index,
-    required this.isCompleted,
+    required this.item,
     required this.onClickOpen,
   });
 
+  Color _getDifficultyColor() {
+    switch (item.difficulty.toLowerCase()) {
+      case 'easy':
+        return const Color(0xFF4CAF50); // Green
+      case 'medium':
+        return const Color(0xFFFF9800); // Orange
+      case 'hard':
+        return const Color(0xFFE53935); // Red
+      default:
+        return const Color(0xFF9E9E9E); // Grey
+    }
+  }
+
+  Color _getBackgroundColor() {
+    if (item.isCompleted) {
+      return Colors.grey[200]!;
+    }
+    switch (item.difficulty.toLowerCase()) {
+      case 'easy':
+        return const Color(0xFFE8F5E9); // Light green
+      case 'medium':
+        return const Color(0xFFFFF3E0); // Light orange
+      case 'hard':
+        return const Color(0xFFFFEBEE); // Light red
+      default:
+        return const Color(0xFFF5F5F5);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final difficultyColor = _getDifficultyColor();
+    final backgroundColor = _getBackgroundColor();
+
     return GestureDetector(
-      onTap: isCompleted ? null : () => onClickOpen(id),
+      onTap: item.isCompleted ? null : () => onClickOpen(item),
       child: Container(
         width: 80,
         height: 80,
         margin: const EdgeInsets.only(right: 12),
         decoration: BoxDecoration(
-          color: isCompleted ? Colors.grey[300] : Color(0xFFFFE083), // gul
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: Colors.black.withOpacity(0.2),
-            width: 1,
+            color: item.isCompleted
+                ? Colors.grey[400]!
+                : difficultyColor.withOpacity(0.3),
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Center(
-          child: isCompleted
-              ? Icon(Icons.check, size: 30, color: Colors.black54)
+          child: item.isCompleted
+              ? Icon(Icons.check_rounded, size: 32, color: Colors.grey[600])
               : Text(
-            index.toString(),
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+                  item.index.toString(),
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: difficultyColor,
+                  ),
+                ),
         ),
       ),
     );

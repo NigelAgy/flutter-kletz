@@ -95,6 +95,13 @@ export const register = async (req: Request, res: Response) => {
 
   const saltRounds = 10;
   const code = generateVerificationCode();
+  
+  // Log verification code immediately after generation
+  console.log("=".repeat(50));
+  console.log(`📧 [REGISTER] Verification code for ${emailNormalized}:`);
+  console.log(`   Code: ${code}`);
+  console.log("=".repeat(50));
+  
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -146,6 +153,13 @@ export const login = async (req: Request, res: Response) => {
   // Creation and sending of verification code.
   const saltRounds = 10;
   const code = generateVerificationCode();
+  
+  // Log verification code immediately after generation
+  console.log("=".repeat(50));
+  console.log(`📧 [LOGIN] Verification code for ${emailNormalized}:`);
+  console.log(`   Code: ${code}`);
+  console.log("=".repeat(50));
+  
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({

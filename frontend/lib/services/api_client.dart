@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:frontend/services/token_storage.dart';
 
-const String BASE_URL = "http://10.0.2.2:4500/api/auth";
+const String BASE_URL = "http://10.0.2.2:4500/api";
 
 typedef OnUnauthorizedCallback = void Function();
 
@@ -69,10 +69,7 @@ class ApiClient {
       requestOptions.path,
       data: requestOptions.data,
       queryParameters: requestOptions.queryParameters,
-      options: Options(
-        method: requestOptions.method,
-        headers: newHeaders,
-      ),
+      options: Options(method: requestOptions.method, headers: newHeaders),
     );
   }
 
@@ -82,9 +79,10 @@ class ApiClient {
     if (refreshToken == null || refreshToken.isEmpty) return false;
 
     try {
-      final response = await _dio.post('/refresh', data: {
-        'token': refreshToken,
-      });
+      final response = await _dio.post(
+        '/auth/refresh',
+        data: {'token': refreshToken},
+      );
 
       final newAccess = response.data['accessToken'];
       final newRefresh = response.data['refreshToken'];
@@ -112,11 +110,11 @@ class ApiClient {
   Dio get dio => _dio;
 
   Future<Response> uploadFile(
-      String endpoint,
-      File file, {
-        String fieldName = "file",
-        Map<String, dynamic>? data,
-      }) async {
+    String endpoint,
+    File file, {
+    String fieldName = "file",
+    Map<String, dynamic>? data,
+  }) async {
     final formData = FormData.fromMap({
       fieldName: await MultipartFile.fromFile(
         file.path,
