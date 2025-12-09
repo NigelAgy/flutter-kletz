@@ -1,4 +1,4 @@
-class WeeklyChallengeItem {
+class ChallengeItem {
   String id;
   String title;
   String description;
@@ -7,7 +7,7 @@ class WeeklyChallengeItem {
   String category;
   bool isCompleted;
 
-  WeeklyChallengeItem(
+  ChallengeItem(
       this.id,
       this.title,
       this.description,
@@ -23,8 +23,8 @@ class WeeklyChallengeItem {
   }
 
   // Create from JSON
-  factory WeeklyChallengeItem.fromJson(Map<String, dynamic> json) {
-    return WeeklyChallengeItem(
+  factory ChallengeItem.fromJson(Map<String, dynamic> json) {
+    return ChallengeItem(
       json['id'] as String,
       json['title'] as String,
       json['description'] as String,

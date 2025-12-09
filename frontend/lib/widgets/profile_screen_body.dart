@@ -19,7 +19,7 @@ class ProfileScreenBody extends StatelessWidget {
           height: 100,
           width: double.infinity,
           color: Colors.white,
-          child: Text(loc?.homeTitle ?? 'Dit is het startscherm'),
+          child: Text(loc?.profileTitle ?? 'Dit is het startscherm'),
         ),
         Text('$score Points'),
         ElevatedButton(

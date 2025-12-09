@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/screens/profile_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/user_state.dart';
+import 'package:frontend/widgets/point_streak_header.dart';
 import 'package:provider/provider.dart';
 import 'challenges_screen.dart';
 import 'enter_email_screen.dart';
@@ -30,7 +31,7 @@ class MainNavigationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final state = Provider.of<GeneralState>(context,); // State of the whole app : general_state.dart
+    final generalState = Provider.of<GeneralState>(context,); // State of the whole app : general_state.dart
     final userState =  Provider.of<UserState>(context,);
     final authState = Provider.of<AuthState>(context,);
 
@@ -50,9 +51,9 @@ class MainNavigationScreen extends StatelessWidget {
     // Safe access to localizations with fallback
     final loc = S.maybeOf(context);
     final List<String> titles = <String>[
-      loc?.homeTab ?? 'Home',
-      loc?.challengesTab ?? 'Challenges',
       loc?.otherUsersTab ?? 'Other Users',
+      loc?.challengesTab ?? 'Challenges',
+      loc?.profileTab ?? 'Profile',
     ];
 
     final List<Widget> screens = <Widget>[
@@ -64,7 +65,7 @@ class MainNavigationScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          titles[state.currentIndex],
+          titles[generalState.currentIndex],
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.black,
@@ -74,9 +75,9 @@ class MainNavigationScreen extends StatelessWidget {
         backgroundColor: Colors.white,
         actions: <Widget>[
           IconButton(
-            icon: state.languageIcon,
+            icon: generalState.languageIcon,
             onPressed: () {
-              state.toggleLocale();
+              generalState.toggleLocale();
             },
           ),
           IconButton(
@@ -90,28 +91,40 @@ class MainNavigationScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: screens[state.currentIndex],
+      body:
+          Container(
+            color: Colors.white,
+            child: Column(
+              children: [
+                PointsStreakHeader(),
+                SizedBox(height: 20),
+                Expanded(
+                  child: screens[generalState.currentIndex], // takes remaining space
+                ),
+              ],
+            ),
+          ),
       bottomNavigationBar: BottomNavigationBar(
         showSelectedLabels: false,
         showUnselectedLabels: false,
         backgroundColor: const Color(0xFF273469),
-        currentIndex: state.currentIndex,
-        onTap: (int index) => state.setCurrentIndex(index),
+        currentIndex: generalState.currentIndex,
+        onTap: (int index) => generalState.setCurrentIndex(index),
         items: [
           BottomNavigationBarItem(
-            icon: state.currentIndex == 0
+            icon: generalState.currentIndex == 0
                 ? _buildSafeSvgIcon('assets/icons/map_pin_filled.svg')
                 : _buildSafeSvgIcon('assets/icons/map_pin.svg'),
             label: '',
           ),
           BottomNavigationBarItem(
-            icon: state.currentIndex == 1
+            icon: generalState.currentIndex == 1
                 ? _buildSafeSvgIcon('assets/icons/puzzle_piece_filled.svg')
                 : _buildSafeSvgIcon('assets/icons/puzzle_piece.svg'),
             label: '',
           ),
           BottomNavigationBarItem(
-            icon: state.currentIndex == 2
+            icon: generalState.currentIndex == 2
                 ? _buildSafeSvgIcon('assets/icons/profile_filled.svg')
                   : _buildSafeSvgIcon('assets/icons/profile.svg'),
             label: '',

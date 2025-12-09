@@ -32,9 +32,11 @@ class ChallengeService {
   // -------------------------
   // GET DAILY CHALLENGE
   // -------------------------
-  Future<Map<String, dynamic>> getDailyChallenge() async {
+  Future<Map<String, dynamic>> getDailyChallenge(String userId) async {
     try {
-      final response = await _dio.get('/challenges/daily');
+      final response = await _dio.get('/challenges/daily',
+        queryParameters: {'userId': userId},
+      );
       return response.data;
     } on DioException catch (e) {
       if (e.response != null && e.response!.statusCode == 404) {
@@ -62,6 +64,25 @@ class ChallengeService {
         return [];
       }
       return [];
+    }
+  }
+
+  // -------------------------
+// COMPLETE CHALLENGE
+// -------------------------
+  Future<bool> completeChallenge(String userChallengeId) async {
+    try {
+      final response = await _dio.post('/challenges/$userChallengeId/complete');
+
+      if (response.statusCode == 200) {
+        return true;
+      } else {
+        print('Failed to complete challenge: ${response.data}');
+        return false;
+      }
+    } on DioException catch (e) {
+      print('Error completing challenge: ${e.toString()}');
+      return false;
     }
   }
 }
