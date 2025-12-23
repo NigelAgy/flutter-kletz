@@ -122,3 +122,7 @@ npm run dev
 > **Note 1:** TypeScript (`ts-node`, `typescript`) is installed locally as devDependencies. You do not need `tsc` globally. Running `npm run dev` uses the local installation automatically.
 
 > **Note 2:** On Windows or Mac, the `bcrypt` package may fail to install due to native compilation issues. To avoid this, you could use `bcryptjs` (pure JS). Make sure your code imports `bcryptjs` instead of `bcrypt` when applying this change. The corresponding TypeScript types (`@types/bcryptjs`) are included in devDependencies.
+
+> **Note 3:** After installing dependencies, run `npx prisma generate` to create the Prisma client.  
+> This is required before running `npm run dev`.  
+> Teammates do **not** need to run `npx prisma db pull` since the `schema.prisma` file already matches the database created by `009_v3.sql`.
