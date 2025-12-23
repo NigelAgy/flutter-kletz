@@ -19,6 +19,11 @@ psql --version
 docker --version
 ```
 
+- Node.js >= 18 (tested with v22.21.0)
+- npm >= 8 (tested with 10.9.4)
+- PostgreSQL >= 16
+- Docker >= 24 (tested with 29.1.1)
+
 ## Local Database setup
 
 Once PostgreSQL and PostGIS are installed, switch to the PostgreSQL user:
@@ -80,7 +85,6 @@ recommended.
 First create a **data folder** to persist MinIO data outside the container
 
 Linux/macOS:
-p
 
 ```
 mkdir ~/minio-data
@@ -114,3 +118,7 @@ Install dependencies and run the app
 npm install
 npm run dev
 ```
+
+> **Note 1:** TypeScript (`ts-node`, `typescript`) is installed locally as devDependencies. You do not need `tsc` globally. Running `npm run dev` uses the local installation automatically.
+
+> **Note 2:** On Windows or Mac, the `bcrypt` package may fail to install due to native compilation issues. To avoid this, you could use `bcryptjs` (pure JS). Make sure your code imports `bcryptjs` instead of `bcrypt` when applying this change. The corresponding TypeScript types (`@types/bcryptjs`) are included in devDependencies.
