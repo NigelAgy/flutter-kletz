@@ -21,48 +21,56 @@ docker --version
 
 ## Local Database setup
 
-Once PostgreSQL and PostGIS are installed switch to the PostgreSQL user:
+Once PostgreSQL and PostGIS are installed, switch to the PostgreSQL user:
 
-```
+```bash
 sudo -u postgres psql
 ```
 
-Create a database:
+### 1. Create the database
 
-```
+```sql
 CREATE DATABASE creative_code;
 ```
 
-Create a database user:
+### 2. Create the database user
 
-```
+```sql
 CREATE USER app_user WITH PASSWORD 'your_password';
 GRANT ALL PRIVILEGES ON DATABASE creative_code TO app_user;
 ```
 
-Connect to the database and enable PostGIS:
+### 3. Enable PostGIS and required extensions
 
-```
+```sql
 \c creative_code
-
-CREATE EXTENSION postgis;
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
 ```
 
-Run the migration and seed files in order:
+### 4. Run the baseline migration
 
-```
-sudo -u postgres psql -d creative_code -f backend/migrations/001_init.sql
--- Do this also for the remainder of the rest of the files.
+Run the baseline SQL file `009_v3.sql` to create all tables, types, indexes, and constraints. This file initializes the database from scratch:
+
+```bash
+sudo -u postgres psql -d creative_code -f backend/migrations/009_v3.sql
 ```
 
-Make app_user able to read, insert, update and delete:
+> **Note:** This will drop and recreate all objects in the `public` schema, so only run on a fresh database.
 
-```
+### 5. Grant privileges to `app_user`
+
+```sql
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO app_user;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO app_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO app_user;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO app_user;
 ```
+
+### 6. Starting fresh in the future
+
+- For new teammates, just create the database and run `009_v3.sql`.
+- No need to run earlier migrations.
 
 ## Local MinIO setup (object storage)
 
@@ -73,6 +81,7 @@ First create a **data folder** to persist MinIO data outside the container
 
 Linux/macOS:
 p
+
 ```
 mkdir ~/minio-data
 ```
