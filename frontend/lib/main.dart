@@ -124,7 +124,8 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: StartUpScreen() // no need to pass anything
+        //  home: StartUpScreen() // no need to pass anything
+            home: ChallengesScreen()
         );
       },
     );

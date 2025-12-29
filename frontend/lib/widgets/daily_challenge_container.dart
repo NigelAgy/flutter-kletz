@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:frontend/widgets/rate_this_challenge.dart';
 
 import 'custom_button.dart';
 
@@ -74,7 +75,22 @@ class _DailyChallengeContainerState extends State<DailyChallengeContainer> {
                   ),
                 ),
               ),
-              CustomButton(text:"Done", textColor:Color(0xFF2F793A), backgroundColor:Colors.white, onPressed:() => print("hello"))
+              CustomButton(
+                text: "Done",
+                textColor: Color(0xFF2F793A),
+                backgroundColor: Colors.white,
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (_) => RateThisChallenge(
+                      onRate: (rating) {
+                        print("Daily challenge rated: $rating");
+                      },
+                    ),
+                  );
+                },
+              )
+
             ],
           ),
 

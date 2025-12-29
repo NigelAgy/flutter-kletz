@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/models/weekly_challenge_item.dart';
 import 'package:frontend/widgets/daily_challenge_container.dart';
+import 'package:frontend/widgets/rate_this_challenge.dart';
 import '../widgets/weekly_challenge_card.dart';
 import '../services/challenge_service.dart';
 
@@ -27,6 +28,18 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
    print(data[newIndex]);
   }
 
+  void _showRateChallengePopup() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => RateThisChallenge(
+        onRate: (rating) {
+          print("User rated challenge with: $rating");
+          // TODO (FE-06): öppna modal / spara rating
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
