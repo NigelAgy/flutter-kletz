@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/widgets/animated_boxes_screen.dart';

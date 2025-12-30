@@ -95,7 +95,7 @@ class AuthService {
 
       // UPDATE AUTH HEADER
       ApiClient().setAuthToken(accessToken);
-
+      print(response.data['user']);
       return {
         'user': response.data['user'],
         'accessToken': accessToken,

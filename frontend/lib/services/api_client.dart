@@ -21,7 +21,9 @@ class ApiClient {
         baseUrl: BASE_URL,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
-        validateStatus: (status) => true,
+        headers: {
+      "Content-Type": "application/json",
+      },
       ),
     );
 
@@ -37,19 +39,22 @@ class ApiClient {
         },
 
         onError: (error, handler) async {
-          // Only refresh for unauthorized errors
-          if (error.response?.statusCode == 401) {
+          final statusCode = error.response?.statusCode;
+
+          // Prevent refresh loop
+          if (statusCode == 401 &&
+              error.requestOptions.path != '/refresh') {
+
             final refreshed = await _refreshToken();
 
             if (refreshed) {
-              // Retry original request with new access token
               final newRequest = await _retryRequest(error.requestOptions);
               return handler.resolve(newRequest);
             } else {
-              // Refresh failed → logout callback
-              if (onUnauthorized != null) onUnauthorized!();
+              onUnauthorized?.call();
             }
           }
+
           return handler.next(error);
         },
       ),
@@ -60,21 +65,19 @@ class ApiClient {
   Future<Response> _retryRequest(RequestOptions requestOptions) async {
     final newAccessToken = await TokenStorage.getAccessToken();
 
-    final newHeaders = Map<String, dynamic>.from(requestOptions.headers);
-    if (newAccessToken != null) {
-      newHeaders["Authorization"] = "Bearer $newAccessToken";
-    }
-
     return _dio.request(
       requestOptions.path,
       data: requestOptions.data,
       queryParameters: requestOptions.queryParameters,
       options: Options(
         method: requestOptions.method,
-        headers: newHeaders,
+        headers: {
+          "Authorization": "Bearer $newAccessToken",
+        },
       ),
     );
   }
+
 
   /// Refresh token logic
   Future<bool> _refreshToken() async {
@@ -82,15 +85,18 @@ class ApiClient {
     if (refreshToken == null || refreshToken.isEmpty) return false;
 
     try {
-      final response = await _dio.post('/refresh', data: {
+      final dio = Dio(BaseOptions(baseUrl: BASE_URL));
+      final response = await dio.post('/refresh', data: {
         'token': refreshToken,
       });
+      print('🔄 Refreshing token...');
 
       final newAccess = response.data['accessToken'];
       final newRefresh = response.data['refreshToken'];
 
       if (newAccess != null && newRefresh != null) {
         await TokenStorage.saveTokens(newAccess, newRefresh);
+        print('✅ Token refreshed');
         return true;
       }
 
