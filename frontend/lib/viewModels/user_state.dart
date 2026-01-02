@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/services/auth_service.dart';
 import '../models/user.dart';
 
 class UserState extends ChangeNotifier {
@@ -17,6 +18,8 @@ class UserState extends ChangeNotifier {
 
   void clearUser() {
     _user = null;
+    final service = AuthService();
+    service.logout();
     notifyListeners();
   }
 }

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:frontend/styles/colors.dart';
-import 'package:frontend/models/weekly_challenge_item.dart';
+import 'package:frontend/models/challenge_item.dart';
 import 'package:frontend/widgets/custom_button.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class WeeklyChallengeCard extends StatefulWidget {
-  final List<WeeklyChallengeItem> data;
+  final List<ChallengeItem> data;
   final int initialIndex;
   final ValueChanged<int> onClickDone;
   final ValueChanged<int> onIndexChanged;
@@ -72,9 +72,9 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                 SvgPicture.asset("assets/icons/personal.svg"),
                 const SizedBox(width: 20),
                 Text(
-                  "Weekly Challenge ${currentIndex + 1}/${widget.data.length}",
+                  "Weekly Challenges ${currentIndex + 1}/${widget.data.length}",
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -84,7 +84,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
 
           // PAGEVIEW ----------------------------------------------------
           SizedBox(
-            height: 70,
+            height: 50,
             child: PageView.builder(
               controller: _pageController,
               itemCount: widget.data.length,
@@ -152,7 +152,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                 backgroundColor: const Color(0xFF2F793A),
                 onPressed: () {
                   setState(() {
-                    widget.onClickDone(widget.data[currentIndex].id);
+                    //widget.onClickDone(widget.data[currentIndex].id);
                   });
                 },
               ),

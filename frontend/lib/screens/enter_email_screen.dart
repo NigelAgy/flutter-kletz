@@ -14,18 +14,21 @@ class EmailEntryScreen extends StatelessWidget {
     final authState = context.watch<AuthState>();
 
     void goToNextPage() async {
+      
+      if(!authState.validateEmail(authState.email)){
+        return;
+      }
       bool isRegistered = await authState.isEmailRegistered(authState.email);
-      if(!authState.errorMessage.isEmpty) return;
 
       if(isRegistered){
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) =>
               VerifyCodeScreen(email: authState.email, fromRegister: false)),
         );
       }
       else{
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) =>
               RegisterScreen(email: authState.email)),

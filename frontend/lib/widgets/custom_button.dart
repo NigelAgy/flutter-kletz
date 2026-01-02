@@ -37,9 +37,9 @@ class _CustomButtonState extends State<CustomButton> {
       child: TextButton(
         onPressed: widget.onPressed,
         style: ButtonStyle(
-          minimumSize: MaterialStatePropertyAll(Size(100, 50)),
-          backgroundColor: MaterialStatePropertyAll(Colors.transparent),
-          shape: MaterialStatePropertyAll(
+          minimumSize: WidgetStatePropertyAll(Size(100, 50)),
+          backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+          shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),

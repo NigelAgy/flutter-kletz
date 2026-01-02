@@ -19,7 +19,7 @@ class RegisterScreen extends StatelessWidget {
       final success = await authState.register();
 
       if (success) {
-        Navigator.push(
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(
             builder: (_) => VerifyCodeScreen(
@@ -178,6 +178,7 @@ class RegisterScreen extends StatelessWidget {
                                 ),
                               ),
                               onTap: () {
+                                authState.clearEmail();
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(

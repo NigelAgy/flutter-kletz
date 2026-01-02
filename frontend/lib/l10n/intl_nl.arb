@@ -1,10 +1,10 @@
 {
   "@@locale": "nl",
 
-  "homeTitle": "Dit is het startscherm",
+  "profileTitle": "Dit is het startscherm",
   "scoreText": "{score} Punten",
   "resetButton": "Score resetten",
-  "homeTab": "Home",
+  "profileTab": "Home",
   "challengesTab": "Uitdagingen",
   "otherUsersTab": "Andere gebruikers",
 
