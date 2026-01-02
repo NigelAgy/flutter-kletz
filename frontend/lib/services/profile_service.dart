@@ -25,4 +25,26 @@ class ProfileService {
       return [];
     }
   }
+
+  Future<List<Map<String, dynamic>>> getHistory() async {
+    try {
+      final response = await _dio.get('/history');
+
+      final data = response.data;
+
+      if (data == null || data['history'] == null) {
+        return [];
+      }
+
+      return List<Map<String, dynamic>>.from(
+        data['history'],
+      );
+    } on DioException catch (e) {
+      print('Dio error fetching leaderboard: ${e.message}');
+      return [];
+    } catch (e) {
+      print('Unexpected error: $e');
+      return [];
+    }
+  }
 }

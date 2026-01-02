@@ -35,22 +35,31 @@ class ApiClient {
           if (accessToken != null) {
             options.headers["Authorization"] = "Bearer $accessToken";
           }
+
+          print('➡️ Sending request: ${options.method} ${options.path}');
+          print('   Headers: ${options.headers}');
+          if (options.data != null) print('   Data: ${options.data}');
+          if (options.queryParameters.isNotEmpty) print('   Query: ${options.queryParameters}');
           return handler.next(options);
         },
 
         onError: (error, handler) async {
           final statusCode = error.response?.statusCode;
+          print('❌ Error ${statusCode} for request ${error.requestOptions.path}');
+          if (error.response != null) print('   Response: ${error.response?.data}');
 
           // Prevent refresh loop
-          if (statusCode == 401 &&
-              error.requestOptions.path != '/refresh') {
+          if (statusCode == 401 && error.requestOptions.path != 'auth/refresh') {
+            print('🔄 401 received, attempting token refresh...');
 
             final refreshed = await _refreshToken();
 
             if (refreshed) {
+              print('🔁 Token refreshed, retrying original request...');
               final newRequest = await _retryRequest(error.requestOptions);
               return handler.resolve(newRequest);
             } else {
+              print('⚠️ Refresh failed, logging out');
               onUnauthorized?.call();
             }
           }
@@ -65,18 +74,25 @@ class ApiClient {
   Future<Response> _retryRequest(RequestOptions requestOptions) async {
     final newAccessToken = await TokenStorage.getAccessToken();
 
+    final options = Options(
+      method: requestOptions.method,
+      headers: {
+        ...requestOptions.headers,
+        "Authorization": "Bearer $newAccessToken",
+      },
+      responseType: requestOptions.responseType,
+      contentType: requestOptions.contentType,
+      followRedirects: requestOptions.followRedirects,
+    );
+
     return _dio.request(
       requestOptions.path,
       data: requestOptions.data,
       queryParameters: requestOptions.queryParameters,
-      options: Options(
-        method: requestOptions.method,
-        headers: {
-          "Authorization": "Bearer $newAccessToken",
-        },
-      ),
+      options: options,
     );
   }
+
 
 
   /// Refresh token logic
@@ -86,17 +102,17 @@ class ApiClient {
 
     try {
       final dio = Dio(BaseOptions(baseUrl: BASE_URL));
-      final response = await dio.post('/refresh', data: {
+      final response = await dio.post('auth/refresh', data: {
         'token': refreshToken,
       });
-      print('🔄 Refreshing token...');
+      print('🔄 Refreshing token with refreshToken: $refreshToken');
 
       final newAccess = response.data['accessToken'];
       final newRefresh = response.data['refreshToken'];
 
       if (newAccess != null && newRefresh != null) {
         await TokenStorage.saveTokens(newAccess, newRefresh);
-        print('✅ Token refreshed');
+        print('✅ Token refreshed: newAccess=$newAccess newRefresh=$newRefresh');
         return true;
       }
 

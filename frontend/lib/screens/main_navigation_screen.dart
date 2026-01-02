@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/profile_screen.dart';
+import 'package:frontend/styles/colors.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/user_state.dart';
 import 'package:frontend/widgets/point_streak_header.dart';
@@ -107,7 +108,7 @@ class MainNavigationScreen extends StatelessWidget {
       bottomNavigationBar: BottomNavigationBar(
         showSelectedLabels: false,
         showUnselectedLabels: false,
-        backgroundColor: const Color(0xFF273469),
+        backgroundColor: appColors.darkBlue,
         currentIndex: generalState.currentIndex,
         onTap: (int index) => generalState.setCurrentIndex(index),
         items: [
