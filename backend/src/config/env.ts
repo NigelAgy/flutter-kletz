@@ -12,5 +12,4 @@ export const ENV = {
   EMAIL_USER: process.env.EMAIL_USER,
   EMAIL_PASS: process.env.EMAIL_PASS,
   SMTP_SECURE_PORT: Number(process.env.SMTP_SECURE_PORT || 465),
-  TESTING: process.env.TESTING === 'true',
 };
