@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'api_client.dart';
 import 'token_storage.dart';
 
-class UserService {
+class AuthService {
   final Dio _dio = ApiClient().dio;
 
   // -------------------------
@@ -12,7 +12,8 @@ class UserService {
   // -------------------------
   Future<Map<String, dynamic>> authEmail(String email) async {
     try {
-      final response = await _dio.post('/login', data: {'email': email});
+      final response = await _dio.post('/auth/login', data: {'email': email});
+      print(response.data);
 
       switch (response.statusCode) {
         case 200:
@@ -46,6 +47,7 @@ class UserService {
           };
       }
     } on DioException catch (e) {
+      print(e.toString());
       return {'error': e.response?.data['message'] ?? e.message};
     }
   }
@@ -56,7 +58,7 @@ class UserService {
   Future<Map<String, dynamic>> register(
       String email, String username, DateTime birthdate) async {
     try {
-      final response = await _dio.post('/register', data: {
+      final response = await _dio.post('/auth/register', data: {
         'email': email,
         'username': username,
         'birthdate': birthdate.toIso8601String(),
@@ -83,7 +85,7 @@ class UserService {
   Future<Map<String, dynamic>> verifyCode(String email, String code) async {
     try {
       final response =
-      await _dio.post('/verify-code', data: {'email': email, 'code': code});
+      await _dio.post('/auth/verify-code', data: {'email': email, 'code': code});
 
       final accessToken = response.data['accessToken'];
       final refreshToken = response.data['refreshToken'];
@@ -93,7 +95,7 @@ class UserService {
 
       // UPDATE AUTH HEADER
       ApiClient().setAuthToken(accessToken);
-
+      print(response.data['user']);
       return {
         'user': response.data['user'],
         'accessToken': accessToken,
@@ -113,7 +115,7 @@ class UserService {
       final refreshToken = await TokenStorage.getRefreshToken();
       if (refreshToken == null) return false;
 
-      await _dio.post('/logout', data: {'token': refreshToken});
+      await _dio.post('/auth/logout', data: {'token': refreshToken});
 
       await TokenStorage.clearTokens();
       ApiClient().setAuthToken(null);
@@ -129,7 +131,7 @@ class UserService {
   // -------------------------
   Future<Map<String, dynamic>> me() async {
     try {
-      final response = await _dio.get('/me');
+      final response = await _dio.get('/auth/me');
       return response.data;
     } on DioException catch (e) {
       return {'error': e.response?.data['message'] ?? e.message};

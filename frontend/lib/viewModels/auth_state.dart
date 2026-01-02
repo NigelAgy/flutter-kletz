@@ -9,6 +9,10 @@ class AuthState extends ChangeNotifier {
   bool isLoading = false;
   String errorMessage = "";
 
+  void clearEmail(){
+    email = "";
+  }
+
   void resetRegistration() {
     username = "";
     birthdate = null;
@@ -98,12 +102,13 @@ class AuthState extends ChangeNotifier {
 
     try {
       loading();
-      final res = await UserService().register(email, username, birthdate!);
+      final res = await AuthService().register(email, username, birthdate!);
 
-      if (res.containsKey("error")) {
+      if (res.containsKey("error") && res["error"] != "User not found") {
         errorMessage = res["error"];
         return false;
       }
+      errorMessage = ""; // clear any non-blocking error
 
       return res["verificationSent"] == true;
 
@@ -123,7 +128,14 @@ class AuthState extends ChangeNotifier {
 
     try {
       loading();
-      final res = await UserService().authEmail(email);
+      final res = await AuthService().authEmail(email);
+
+      if (res.containsKey("error") && res["error"] != "User not found") {
+        errorMessage = res["error"];
+        print(errorMessage);
+        return false;
+      }
+
       return res["isRegistered"] == true;
 
     } catch (e) {
@@ -146,7 +158,7 @@ class AuthState extends ChangeNotifier {
 
     try {
       loading();
-      final res = await UserService().verifyCode(email, code);
+      final res = await AuthService().verifyCode(email, code);
 
       if (res.containsKey("error")) {
         errorMessage = res["error"];

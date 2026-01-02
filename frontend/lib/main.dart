@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
-import 'package:frontend/screens/challenges_screen.dart';
-import 'package:frontend/screens/register_screen.dart';
-import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/general_state.dart';
+import 'package:frontend/viewModels/user_state.dart';
 import 'package:provider/provider.dart';
 import 'generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -15,6 +14,11 @@ void main() {
   // CRITICAL: Initialize Flutter binding before anything else
   // This is required for native plugins to work properly on iOS
   WidgetsFlutterBinding.ensureInitialized();
+
+  debugPaintSizeEnabled = false;
+  debugPaintBaselinesEnabled = false;
+  debugPaintPointersEnabled = false;
+  debugPaintLayerBordersEnabled = false;
 
   // Error handling for Flutter framework errors
   FlutterError.onError = (FlutterErrorDetails details) {
@@ -45,6 +49,8 @@ void main() {
           providers: [
             ChangeNotifierProvider(create: (_) => GeneralState()),
             ChangeNotifierProvider(create: (_) => AuthState()),
+            ChangeNotifierProvider(create: (_) => UserState())
+
             // Add more providers here
           ],
           child: const MyApp(),

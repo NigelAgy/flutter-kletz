@@ -25,11 +25,11 @@ class MessageLookup extends MessageLookupByLibrary {
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
     "challengesTab": MessageLookupByLibrary.simpleMessage("Challenges"),
-    "homeTab": MessageLookupByLibrary.simpleMessage("Home"),
-    "homeTitle": MessageLookupByLibrary.simpleMessage(
-      "This should be the Homescreen",
-    ),
     "otherUsersTab": MessageLookupByLibrary.simpleMessage("Find Other Users"),
+    "profileTab": MessageLookupByLibrary.simpleMessage("Profile"),
+    "profileTitle": MessageLookupByLibrary.simpleMessage(
+      "This should be the Profile page",
+    ),
     "resetButton": MessageLookupByLibrary.simpleMessage("Reset Score"),
     "scoreText": m0,
   };

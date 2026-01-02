@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class GeneralState extends ChangeNotifier {
   int _score = 0;
-  int _currentIndex = 0;
+  int _currentIndex = 1;
   Widget _languageIcon = const Icon(Icons.language, size: 24);
   bool _iconInitialized = false;
 
