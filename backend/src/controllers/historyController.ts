@@ -4,23 +4,15 @@ import { addDays, endOfWeek, startOfWeek } from "date-fns";
 import { ONE_WEEK } from "../constants/defualtValues";
 
 /**
- * Fetches the weekly history of challenges completed by the authenticated user.
+ * Returns a leaderboard of top users ranked by total_points.
  *
- * Endpoint: GET /api/history
+ * Endpoint: GET /api/challenges/leaderboard
  *
- * Accepts an optional query parameter `?date=` to specify a reference date.
- * The week returned will start on Monday of the week containing that date.
- * If no date is provided, the current week is used.
+ * Accepts an optional query parameter ?limit= to control how many users are returned.
+ * Defaults to DEFAULT_LEADERBOARD_LIMIT when not provided.
  *
- * Returns an array of 7 objects, each representing a day from Monday to Sunday.
- * Each object contains:
- *  - `date`: the date in "YYYY-MM-DD" format
- *  - `amountCompleted`: number of challenges completed on that day
- *
- * @param {Request} req - Express request object containing the authenticated userId and optional date query.
- * @param {Response} res - Express response object returning the weekly history.
- *
- * @returns {Promise<Response>} JSON object with a `history` array of 7 objects.
+ * @param {Request} req - Express request containing the authenticated userId and an optional limit query.
+ * @param {Response} res - Express response object returning the sorted leaderboard data.
  */
 export const getHistory = async (req: Request, res: Response) => {
   // @ts-ignore

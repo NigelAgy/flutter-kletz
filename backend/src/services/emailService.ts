@@ -21,11 +21,11 @@ export async function sendVerificationEmail(
 ): Promise<boolean> {
   try {
     const info = await transporter.sendMail({
-      from: "Kletz" <${ENV.EMAIL_USER}>,
+      from: `"Kletz" <${ENV.EMAIL_USER}>`,
       to: receiver,
       subject: VERIFICATION_SUBJECT,
-      text: ${VERIFICATION_BODY} ${code},
-      html: <p>${VERIFICATION_BODY} <b>${code}</b></p>,
+      text: `${VERIFICATION_BODY} ${code}`,
+      html: `<p>${VERIFICATION_BODY} <b>${code}</b></p>`,
     });
 
     console.log("Message sent: %s", info.messageId);
