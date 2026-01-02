@@ -95,7 +95,7 @@ class ChallengeService {
   // -------------------------
   Future<List<Map<String, dynamic>>> getRandomChallenges() async {
     try {
-      final response = await _dio.get('/challenges/random');
+      final response = await _dio.get('/challenges/extra');
 
       // Check if response is successful
       if (response.statusCode != 200) {
