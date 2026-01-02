@@ -1,4 +1,5 @@
 -- CreateEnum
+CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE TYPE "connection_status" AS ENUM ('pending', 'accepted', 'done', 'cancelled');
 
 -- CreateTable
@@ -122,6 +123,15 @@ CREATE TABLE "verification_code" (
     CONSTRAINT "verification_code_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "daily_challenge_state" (
+    "id" UUID NOT NULL DEFAULT gen_random_uuid(),
+    "challenge_id" UUID NOT NULL,
+    "overwritten_points" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "daily_challenge_state_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "auth_session_refresh_token_key" ON "auth_session"("refresh_token");
 
@@ -190,3 +200,6 @@ ALTER TABLE "connection_photos" ADD CONSTRAINT "fk_photos_session" FOREIGN KEY (
 
 -- AddForeignKey
 ALTER TABLE "verification_code" ADD CONSTRAINT "fk_verifcode_user" FOREIGN KEY ("user_id") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION;
+
+-- AddForeignKey
+ALTER TABLE "daily_challenge_state" ADD CONSTRAINT "fk_dcs_challenge" FOREIGN KEY ("challenge_id") REFERENCES "challenge"("id") ON DELETE CASCADE ON UPDATE NO ACTION;

@@ -3,7 +3,7 @@ import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/services/auth_service.dart';
 
 
-class MockRegisterService extends UserService {
+class MockRegisterService extends AuthService {
   final Map<String, dynamic> response;
   MockRegisterService({required this.response});
 
@@ -19,7 +19,7 @@ class MockRegisterService extends UserService {
   }
 }
 
-class MockAuthService extends UserService {
+class MockAuthService extends AuthService {
   final Map<String, dynamic> response;
   MockAuthService({required this.response});
 
@@ -29,14 +29,14 @@ class MockAuthService extends UserService {
   }
 }
 
-class FailingAuthService extends UserService {
+class FailingAuthService extends AuthService {
   @override
   Future<Map<String, dynamic>> authEmail(String email) async {
     throw Exception("Network error");
   }
 }
 
-class FailingRegisterService extends UserService {
+class FailingRegisterService extends AuthService {
   @override
   Future<Map<String, dynamic>> register(
       String email, String username, DateTime birthdate) async {
@@ -45,7 +45,7 @@ class FailingRegisterService extends UserService {
 }
 
 class AuthStateWithInjectedService extends AuthState {
-  final UserService service;
+  final AuthService service;
 
   AuthStateWithInjectedService(this.service);
 

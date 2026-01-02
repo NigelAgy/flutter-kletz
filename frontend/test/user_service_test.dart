@@ -3,7 +3,7 @@ import 'package:frontend/services/auth_service.dart';
 
 void main() {
   group("UserService Tests", () {
-    final service = UserService();
+    final service = AuthService();
 
     test("authEmail detects registered email", () async {
       final res = await service.authEmail("nigel@gmail.com");

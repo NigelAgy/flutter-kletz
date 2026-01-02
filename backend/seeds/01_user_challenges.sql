@@ -33,7 +33,7 @@ VALUES
 -- Seed user_challenges
 -- -----------------------
 -- Daily challenge (same for all users)
-INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
+INSERT INTO user_challenge (user_id, challenge_id, overwritten_points, challenge_title, completed, type)
 SELECT u.id, c.id, c.points, c.title, false, 'daily'
 FROM "user" u, challenge c
 WHERE c.title = 'Say Hello';
@@ -47,14 +47,14 @@ challenge_list AS (
   FROM challenge
   WHERE title != 'Say Hello'
 )
-INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
+INSERT INTO user_challenge (user_id, challenge_id, overwritten_points, challenge_title, completed, type)
 SELECT u.user_id, c.id, c.points, c.title, false, 'personal'
 FROM user_list u
 JOIN challenge_list c ON u.rn = c.rn
 LIMIT (SELECT COUNT(*) FROM "user");
 
 -- Random challenges (4 per user)
-INSERT INTO user_challenge (user_id, challenge_id, challenge_points, challenge_title, completed, type)
+INSERT INTO user_challenge (user_id, challenge_id, overwritten_points, challenge_title, completed, type)
 SELECT u.id, ch.id, ch.points, ch.title, false, 'random'
 FROM "user" u
 JOIN LATERAL (

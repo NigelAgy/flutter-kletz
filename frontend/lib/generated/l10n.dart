@@ -55,10 +55,10 @@ class S {
   }
 
   /// `Dit is het startscherm`
-  String get homeTitle {
+  String get profileTitle {
     return Intl.message(
       'Dit is het startscherm',
-      name: 'homeTitle',
+      name: 'profileTitle',
       desc: '',
       args: [],
     );
@@ -85,8 +85,8 @@ class S {
   }
 
   /// `Home`
-  String get homeTab {
-    return Intl.message('Home', name: 'homeTab', desc: '', args: []);
+  String get profileTab {
+    return Intl.message('Profile', name: 'profileTab', desc: '', args: []);
   }
 
   /// `Uitdagingen`

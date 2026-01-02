@@ -1,9 +1,9 @@
 {
   "@@locale": "en",
-  "homeTitle": "This should be the Homescreen",
+  "profileTitle": "This should be the Profile page",
   "scoreText": "{score} Points",
   "resetButton": "Reset Score",
-  "homeTab": "Home",
+  "profileTab": "Profile",
   "challengesTab": "Challenges",
   "otherUsersTab": "Find Other Users",
 

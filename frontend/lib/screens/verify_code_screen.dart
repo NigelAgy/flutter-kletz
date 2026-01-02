@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
+import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/screens/register_screen.dart';
 import 'package:frontend/widgets/loading_button.dart';
 import 'package:pinput/pinput.dart';
@@ -35,30 +36,43 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
   void navigateBack() {
     if (!widget.fromRegister) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => EmailEntryScreen()),
       );
     } else {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-            builder: (context) => RegisterScreen(email: widget.email)),
+          builder: (context) => RegisterScreen(email: widget.email),
+        ),
       );
     }
   }
 
-  void navigateToChallengeScreen(){
-    Navigator.push(
+  void navigateToChallengeScreen() {
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-          builder: (context) => ChallengesScreen()),
+      MaterialPageRoute(builder: (context) => MainNavigationScreen()),
     );
   }
 
-  void resendCode() {
-    print("We've resent your code to: ${widget.email}");
-    // You can add actual resend logic later
+  void resendCode() async {
+    final auth = context.read<AuthState>();
+    final success = await auth.isEmailRegistered(auth.email); // or a dedicated resend method
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Verification code resent!"),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.errorMessage), backgroundColor: Colors.red),
+      );
+    }
   }
 
   @override
@@ -121,6 +135,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                           final userState = context.read<UserState>();
 
                           final response = await auth.verifyCode(code);
+                          print("I am here");
                           print(response);
 
                           if (response!.containsKey("error")) {
@@ -130,8 +145,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                                 backgroundColor: Colors.red,
                               ),
                             );
-                          }
-                          else {
+                          } else {
                             final user = User.fromJson(response['user']);
                             userState.setUser(user);
                             navigateToChallengeScreen();
