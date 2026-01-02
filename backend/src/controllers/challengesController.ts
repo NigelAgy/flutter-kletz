@@ -1,7 +1,6 @@
-import { Request, Response } from 'express';
-import prisma from '../prisma';
-import { ChallengeType } from '../constants/databaseConstants';
-import { assignInitialChallenges } from '../services/authService';
+import { Request, Response } from "express";
+import prisma from "../prisma";
+import { ChallengeType } from "../constants/databaseConstants";
 
 /**
  * Returns all personal challenges for the authenticated user.
@@ -14,39 +13,12 @@ import { assignInitialChallenges } from '../services/authService';
 export const personal = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
-  let challenges = await getUserChallengesByType(
+  const challenges = await getUserChallengesByType(
     userId,
     ChallengeType.Personal
   );
-
-  if (challenges.length === 0) {
-    // Lazy load challenges if none exist for this user
-    try {
-      const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (user) {
-        const assigned = await assignInitialChallenges(user);
-        if (assigned) {
-          // Refetch after assignment
-          challenges = await getUserChallengesByType(
-            userId,
-            ChallengeType.Personal
-          );
-        } else {
-          console.error(
-            `Failed to assign initial challenges for user ${userId}`
-          );
-        }
-      }
-    } catch (error) {
-      console.error(
-        `Error assigning initial challenges for user ${userId}:`,
-        error
-      );
-    }
-  }
-
   if (challenges.length === 0)
-    return res.status(404).json({ message: 'Personal challenges not found' });
+    return res.status(404).json({ message: "Personal challenges not found" });
 
   return res.json(challenges);
 };
@@ -62,36 +34,9 @@ export const personal = async (req: Request, res: Response) => {
 export const daily = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
-  let challenges = await getUserChallengesByType(userId, ChallengeType.Daily);
-
-  if (challenges.length === 0) {
-    // Lazy load challenges if none exist for this user
-    try {
-      const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (user) {
-        const assigned = await assignInitialChallenges(user);
-        if (assigned) {
-          // Refetch after assignment
-          challenges = await getUserChallengesByType(
-            userId,
-            ChallengeType.Daily
-          );
-        } else {
-          console.error(
-            `Failed to assign initial challenges for user ${userId}`
-          );
-        }
-      }
-    } catch (error) {
-      console.error(
-        `Error assigning initial challenges for user ${userId}:`,
-        error
-      );
-    }
-  }
-
+  const challenges = await getUserChallengesByType(userId, ChallengeType.Daily);
   if (challenges.length === 0)
-    return res.status(404).json({ message: 'Daily challenge not found' });
+    return res.status(404).json({ message: "Daily challenge not found" });
 
   return res.json(challenges[0]);
 };
@@ -107,36 +52,9 @@ export const daily = async (req: Request, res: Response) => {
 export const random = async (req: Request, res: Response) => {
   // @ts-ignore
   const { userId } = req;
-  let challenges = await getUserChallengesByType(userId, ChallengeType.Extra);
-
-  if (challenges.length === 0) {
-    // Lazy load challenges if none exist for this user
-    try {
-      const user = await prisma.user.findUnique({ where: { id: userId } });
-      if (user) {
-        const assigned = await assignInitialChallenges(user);
-        if (assigned) {
-          // Refetch after assignment
-          challenges = await getUserChallengesByType(
-            userId,
-            ChallengeType.Extra
-          );
-        } else {
-          console.error(
-            `Failed to assign initial challenges for user ${userId}`
-          );
-        }
-      }
-    } catch (error) {
-      console.error(
-        `Error assigning initial challenges for user ${userId}:`,
-        error
-      );
-    }
-  }
-
+  const challenges = await getUserChallengesByType(userId, ChallengeType.Extra);
   if (challenges.length === 0)
-    return res.status(404).json({ message: 'No extra challenges found' });
+    return res.status(404).json({ message: "No extra challenges found" });
 
   return res.json(challenges);
 };
@@ -156,7 +74,7 @@ export const completeChallenge = async (req: Request, res: Response) => {
   const userChallengeId = req.params.userChallengeId;
   if (!userChallengeId)
     return res.status(400).json({
-      message: 'User challenge id must exist as route parameter',
+      message: "User challenge id must exist as route parameter",
     });
 
   const userChallenge = await prisma.userChallenge.findUnique({
@@ -165,13 +83,13 @@ export const completeChallenge = async (req: Request, res: Response) => {
 
   if (!userChallenge)
     return res.status(404).json({
-      message: 'Could not find user challenge row',
+      message: "Could not find user challenge row",
     });
 
   if (userChallenge.user_id !== userId) {
     return res
       .status(403)
-      .json({ message: 'Not authorized to complete this challenge' });
+      .json({ message: "Not authorized to complete this challenge" });
   }
 
   // Updating the userChallenge and user table and inserting a new row into history table.
@@ -204,7 +122,7 @@ export const completeChallenge = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ message: 'Failed to complete challenge' });
+    return res.status(500).json({ message: "Failed to complete challenge" });
   }
 };
 

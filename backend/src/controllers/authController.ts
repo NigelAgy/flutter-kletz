@@ -1,22 +1,22 @@
-import { Request, Response } from 'express';
-import { Prisma } from '../generated/prisma/client';
-import { assignInitialChallenges } from '../services/authService';
-import prisma from '../prisma';
-import crypto from 'crypto';
+import { Request, Response } from "express";
+import { Prisma } from "../generated/prisma/client";
+import { assignInitialChallenges } from "../services/authService";
+import prisma from "../prisma";
+import crypto from "crypto";
 import {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
-} from '../utils/tokenUtils';
-import { ENV } from '../config/env';
-import { ChallengeType } from '../constants/databaseConstants';
+} from "../utils/tokenUtils";
+import { ENV } from "../config/env";
+import { ChallengeType } from "../constants/databaseConstants";
 import {
   MINIMUM_AGE,
   VERIFICATION_CODE_EXPIRES_AT,
-} from '../constants/defualtValues';
-import bcrypt from 'bcrypt';
-import { generateVerificationCode } from '../utils/emailServiceUtils';
-import { sendVerificationEmail } from '../services/emailService';
+} from "../constants/defualtValues";
+import bcrypt from "bcrypt";
+import { generateVerificationCode } from "../utils/emailServiceUtils";
+import { sendVerificationEmail } from "../services/emailService";
 
 /**
  * Handles user registration
@@ -34,12 +34,12 @@ export const register = async (req: Request, res: Response) => {
   if (!email || !username || !birthdate)
     return res
       .status(400)
-      .json({ message: 'email, username or birthdate is missing' });
+      .json({ message: "email, username or birthdate is missing" });
 
   const birthdateObject = new Date(birthdate);
   if (isNaN(birthdateObject.valueOf())) {
     return res.status(400).json({
-      message: 'Invalid birthdate format',
+      message: "Invalid birthdate format",
     });
   }
 
@@ -69,7 +69,7 @@ export const register = async (req: Request, res: Response) => {
   if (user && user.verified) {
     return res
       .status(409)
-      .json({ message: 'User with this email already exists' });
+      .json({ message: "User with this email already exists" });
   }
 
   // Creation, verification code db actions and sending email.
@@ -95,13 +95,6 @@ export const register = async (req: Request, res: Response) => {
 
   const saltRounds = 10;
   const code = generateVerificationCode();
-
-  // Log verification code immediately after generation
-  console.log('='.repeat(50));
-  console.log(`📧 [REGISTER] Verification code for ${emailNormalized}:`);
-  console.log(`   Code: ${code}`);
-  console.log('='.repeat(50));
-
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -110,14 +103,14 @@ export const register = async (req: Request, res: Response) => {
       code_hash: codeHash,
       expires_at: VERIFICATION_CODE_EXPIRES_AT(),
       used: false,
-      user_agent: req.headers['user-agent'] || null,
+      user_agent: req.headers["user-agent"] || null,
     },
   });
 
   const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
   if (!sentSuccessful)
     return res.status(500).json({
-      message: 'Failed to sent verification email',
+      message: "Failed to sent verification email",
     });
 
   return res.status(200).json({
@@ -139,27 +132,20 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   // Verification if user exists and is verified.
   const { email } = req.body;
-  if (!email) return res.status(400).json({ message: 'email required' });
+  if (!email) return res.status(400).json({ message: "email required" });
 
   const emailNormalized = String(email).trim().toLowerCase();
   const user = await prisma.user.findUnique({
     where: { email: emailNormalized },
   });
 
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  if (!user) return res.status(404).json({ message: "User not found" });
   if (!user.verified)
-    return res.status(400).json({ message: 'User is not verified' });
+    return res.status(400).json({ message: "User is not verified" });
 
   // Creation and sending of verification code.
   const saltRounds = 10;
   const code = generateVerificationCode();
-
-  // Log verification code immediately after generation
-  console.log('='.repeat(50));
-  console.log(`📧 [LOGIN] Verification code for ${emailNormalized}:`);
-  console.log(`   Code: ${code}`);
-  console.log('='.repeat(50));
-
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -168,14 +154,14 @@ export const login = async (req: Request, res: Response) => {
       code_hash: codeHash,
       expires_at: VERIFICATION_CODE_EXPIRES_AT(),
       used: false,
-      user_agent: req.headers['user-agent'] || null,
+      user_agent: req.headers["user-agent"] || null,
     },
   });
 
   const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
   if (!sentSuccessful)
     return res.status(500).json({
-      message: 'Failed to sent verification email',
+      message: "Failed to sent verification email",
     });
 
   return res.status(200).json({
@@ -201,36 +187,36 @@ export const verifyCode = async (req: Request, res: Response) => {
   if (!email || !code)
     return res
       .status(400)
-      .json({ message: 'email or verification is missing.' });
+      .json({ message: "email or verification is missing." });
 
   const emailNormalized = String(email).trim().toLowerCase();
 
   const user = await prisma.user.findUnique({
     where: { email: emailNormalized },
   });
-  if (!user) return res.status(400).json({ message: 'user not found' });
+  if (!user) return res.status(400).json({ message: "user not found" });
 
   const verificationCode = await prisma.verification_code.findFirst({
     where: { user_id: user.id },
-    orderBy: { created_at: 'desc' },
+    orderBy: { created_at: "desc" },
   });
 
   if (!verificationCode)
-    return res.status(400).json({ message: 'Verification code not found' });
+    return res.status(400).json({ message: "Verification code not found" });
 
   if (verificationCode.used)
-    return res.status(400).json({ message: 'Verification code is used' });
+    return res.status(400).json({ message: "Verification code is used" });
 
   if (
     verificationCode.expires_at &&
     verificationCode.expires_at.getTime() < Date.now()
   ) {
-    return res.status(400).json({ message: 'Verification code expired' });
+    return res.status(400).json({ message: "Verification code expired" });
   }
 
   const isValid = await bcrypt.compare(code, verificationCode.code_hash);
   if (!isValid)
-    return res.status(400).json({ message: 'invalid verification code' });
+    return res.status(400).json({ message: "invalid verification code" });
 
   // Updating db user to verified and code used.
   await prisma.$transaction([
@@ -256,7 +242,7 @@ export const verifyCode = async (req: Request, res: Response) => {
   const refreshToken = generateRefreshToken(user.id);
   const accessToken = generateAccessToken(user.id);
 
-  const userAgent = req.headers['user-agent'] ?? null;
+  const userAgent = req.headers["user-agent"] ?? null;
   const expiresAt = computeRefreshExpiry();
 
   await prisma.authSession.create({
@@ -294,10 +280,10 @@ export const refresh = async (req: Request, res: Response) => {
   const authHeader = req.headers.authorization;
   const token =
     tokenFromBody ||
-    (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
+    (authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : null);
 
   if (!token)
-    return res.status(401).json({ message: 'Refresh token required' });
+    return res.status(401).json({ message: "Refresh token required" });
 
   try {
     const payload = verifyRefreshToken(token);
@@ -310,11 +296,11 @@ export const refresh = async (req: Request, res: Response) => {
     if (!session)
       return res
         .status(403)
-        .json({ message: 'Refresh token not found (revoked?)' });
+        .json({ message: "Refresh token not found (revoked?)" });
 
     if (session.expires_at && new Date(session.expires_at) < new Date()) {
       await prisma.authSession.delete({ where: { id: session.id } });
-      return res.status(403).json({ message: 'Refresh token expired' });
+      return res.status(403).json({ message: "Refresh token expired" });
     }
 
     // Token rotation and updating db.
@@ -335,7 +321,7 @@ export const refresh = async (req: Request, res: Response) => {
       refreshToken: newRefreshToken,
     });
   } catch (err) {
-    return res.status(403).json({ message: 'Invalid refresh token' });
+    return res.status(403).json({ message: "Invalid refresh token" });
   }
 };
 
@@ -350,17 +336,17 @@ export const refresh = async (req: Request, res: Response) => {
 export const logout = async (req: Request, res: Response) => {
   const token =
     req.body?.token ||
-    (req.headers.authorization?.startsWith('Bearer ')
-      ? req.headers.authorization.split(' ')[1]
+    (req.headers.authorization?.startsWith("Bearer ")
+      ? req.headers.authorization.split(" ")[1]
       : null);
   if (!token)
     return res
       .status(400)
-      .json({ message: 'Refresh token required to logout' });
+      .json({ message: "Refresh token required to logout" });
 
   await prisma.authSession.deleteMany({ where: { refresh_token: token } });
 
-  return res.json({ message: 'Logged out' });
+  return res.json({ message: "Logged out" });
 };
 
 /**
@@ -373,10 +359,10 @@ export const logout = async (req: Request, res: Response) => {
  */
 export const me = async (req: any, res: Response) => {
   const userId = req.userId;
-  if (!userId) return res.status(401).json({ message: 'Unauthorized' });
+  if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
   const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  if (!user) return res.status(404).json({ message: "User not found" });
 
   return res.json({
     id: user.id,
@@ -393,8 +379,8 @@ function computeRefreshExpiry() {
   // parse REFRESH_TOKEN_EXPIRES_IN roughly; for simplicity use 30 days if env uses "30d"
   // We'll set server-side expiry consistently: Date.now + 30 days
   // If you want exact parsing, use ms or dayjs packages.
-  const days = ENV.REFRESH_TOKEN_EXPIRES_IN.includes('d')
-    ? Number(ENV.REFRESH_TOKEN_EXPIRES_IN.replace(/\D/g, '')) || 30
+  const days = ENV.REFRESH_TOKEN_EXPIRES_IN.includes("d")
+    ? Number(ENV.REFRESH_TOKEN_EXPIRES_IN.replace(/\D/g, "")) || 30
     : 30;
   const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
   return expiresAt;
