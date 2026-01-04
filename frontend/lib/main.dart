@@ -1,4 +1,6 @@
+
 import 'dart:async';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -31,12 +33,9 @@ void main() async {
       print('Flutter Error: ${details.exception}');
       print('Stack trace: ${details.stack}');
     }
-    if (kReleaseMode) {
-      // In release mode, you might want to log to a crash reporting service
-    }
   };
 
-  // Catch errors from async operations
+  // Optional: handle platform errors
   PlatformDispatcher.instance.onError = (error, stack) {
     if (kDebugMode) {
       print('Platform Error: $error');
@@ -69,6 +68,7 @@ void main() async {
     },
   );
 }
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
