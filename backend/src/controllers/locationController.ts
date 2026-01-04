@@ -51,3 +51,58 @@ export const updateLocation = async (req: Request, res: Response) => {
       .json({ success: false, message: "Failed to update location" });
   }
 };
+
+export const getNearbyUsers = async (req: Request, res: Response) => {
+  // @ts-ignore
+  const { userId } = req;
+
+  const userIdQuery = req.query.user_id as string;
+
+  if (!userIdQuery)
+    return res.status(400).json({ message: "user_id parameter is required" });
+
+  if (userId !== userIdQuery)
+    return res
+      .status(400)
+      .json({ message: "user id does not match the authenticated user id" });
+
+  try {
+    // Single query: join user_location with user, and also join requester to get its location
+    const nearbyUsers = await prisma.$queryRaw<
+      { user_id: string; username: string; lat: number; lon: number }[]
+    >`
+      SELECT
+        ul.user_id,
+        u.username,
+        ST_Y(ul.geom::geometry) AS lat,
+        ST_X(ul.geom::geometry) AS lon
+      FROM user_location ul
+      JOIN "user" u ON u.id = ul.user_id
+      JOIN user_location requester ON requester.user_id = ${userId}
+      WHERE ul.is_discoverable = true
+        AND ul.user_id != ${userId} -- exclude requester
+      ORDER BY ul.geom <-> requester.geom
+      LIMIT 10
+    `;
+
+    // If the requester has no location row or if he is the only user, nearbyUsers will be empty
+    if (nearbyUsers.length === 0) {
+      return res.status(404).json({
+        message:
+          "No nearby users found or you haven't sent your own location yet, try again later",
+        users: [],
+      });
+    }
+
+    return res.json({
+      users: nearbyUsers.map((u) => ({
+        user_id: u.user_id,
+        username: u.username,
+        geom: { lat: u.lat, lon: u.lon },
+      })),
+    });
+  } catch (error) {
+    console.error("Failed to fetch nearby users:", error);
+    return res.status(500).json({ message: "Failed to fetch nearby users" });
+  }
+};
