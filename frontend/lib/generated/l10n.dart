@@ -86,7 +86,7 @@ class S {
 
   /// `Home`
   String get profileTab {
-    return Intl.message('Profile', name: 'profileTab', desc: '', args: []);
+    return Intl.message('Home', name: 'profileTab', desc: '', args: []);
   }
 
   /// `Uitdagingen`

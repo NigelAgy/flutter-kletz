@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
+import 'package:frontend/screens/other_users_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/general_state.dart';
 import 'package:frontend/viewModels/user_state.dart';
@@ -11,28 +11,18 @@ import 'generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
-  // CRITICAL: Initialize Flutter binding before anything else
-  // This is required for native plugins to work properly on iOS
   WidgetsFlutterBinding.ensureInitialized();
 
-  debugPaintSizeEnabled = false;
-  debugPaintBaselinesEnabled = false;
-  debugPaintPointersEnabled = false;
-  debugPaintLayerBordersEnabled = false;
-
-  // Error handling for Flutter framework errors
+  // Optional: error handling for Flutter errors
   FlutterError.onError = (FlutterErrorDetails details) {
     FlutterError.presentError(details);
     if (kDebugMode) {
       print('Flutter Error: ${details.exception}');
       print('Stack trace: ${details.stack}');
     }
-    if (kReleaseMode) {
-      // In release mode, you might want to log to a crash reporting service
-    }
   };
 
-  // Catch errors from async operations
+  // Optional: handle platform errors
   PlatformDispatcher.instance.onError = (error, stack) {
     if (kDebugMode) {
       print('Platform Error: $error');
@@ -41,30 +31,19 @@ void main() {
     return true;
   };
 
-  // Wrap app in error boundary
-  runZonedGuarded(
-    () {
-      runApp(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => GeneralState()),
-            ChangeNotifierProvider(create: (_) => AuthState()),
-            ChangeNotifierProvider(create: (_) => UserState())
-
-            // Add more providers here
-          ],
-          child: const MyApp(),
-        ),
-      );
-    },
-    (error, stack) {
-      if (kDebugMode) {
-        print('Uncaught error: $error');
-        print('Stack: $stack');
-      }
-    },
+  // Run app directly in main zone
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => GeneralState()),
+        ChangeNotifierProvider(create: (_) => AuthState()),
+        ChangeNotifierProvider(create: (_) => UserState()),
+      ],
+      child: const MyApp(),
+    ),
   );
 }
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -130,7 +109,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: StartUpScreen() // no need to pass anything
+          home: OtherUsersScreen() // no need to pass anything
         );
       },
     );

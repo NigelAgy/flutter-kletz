@@ -29,6 +29,6 @@ app.get("/", (_, res: Response) => {
   res.send("home url");
 });
 
-app.listen(ENV.PORT, () => {
-  console.log(`App listening on http://localhost:${ENV.PORT}`);
+app.listen(ENV.PORT, "0.0.0.0", () => {
+  console.log(`App listening on http://0.0.0.0:${ENV.PORT}`);
 });
