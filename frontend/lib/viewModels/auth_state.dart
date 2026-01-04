@@ -9,7 +9,7 @@ class AuthState extends ChangeNotifier {
   bool isLoading = false;
   String errorMessage = "";
 
-  void clearEmail(){
+  void clearEmail() {
     email = "";
   }
 
@@ -32,7 +32,7 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setBirthdate(value){
+  void setBirthdate(value) {
     birthdate = value;
     errorMessage = "";
     notifyListeners();
@@ -59,7 +59,7 @@ class AuthState extends ChangeNotifier {
   bool validateEmail(String value) {
     final RegExp pattern = RegExp(r"^[\w\.-]+@[\w\.-]+\.[a-zA-Z]{2,6}$");
     bool match = pattern.hasMatch(value);
-    if(match){
+    if (match) {
       errorMessage = "";
       return true;
     }
@@ -83,8 +83,7 @@ class AuthState extends ChangeNotifier {
       errorMessage = "Please choose a birthdate.";
       notifyListeners();
       return false;
-    }
-    else if(!isOldEnough(value, 16)) {
+    } else if (!isOldEnough(value, 16)) {
       errorMessage = "You must be at least 16 years old to create an account.";
       notifyListeners();
       return false;
@@ -104,24 +103,52 @@ class AuthState extends ChangeNotifier {
       loading();
       final res = await AuthService().register(email, username, birthdate!);
 
-      if (res.containsKey("error") && res["error"] != "User not found") {
-        errorMessage = res["error"];
+      // Check for complete network errors - don't navigate, show error
+      if (res.containsKey("isNetworkError") && res["isNetworkError"] == true) {
+        errorMessage = res["error"] ?? "Network error occurred";
+        notifyListeners();
         return false;
       }
-      errorMessage = ""; // clear any non-blocking error
 
-      return res["verificationSent"] == true;
+      // Check for validation errors (400, 409) - don't navigate, show error
+      if (res.containsKey("error") &&
+          res["error"] != "User not found" &&
+          res["shouldNavigateToVerify"] != true) {
+        errorMessage = res["error"];
+        notifyListeners();
+        return false;
+      }
 
+      // If verification was sent successfully, navigate to verify page
+      if (res["verificationSent"] == true) {
+        errorMessage = "";
+        notifyListeners();
+        return true;
+      }
+
+      // If server error but should navigate to verify (user might be created)
+      if (res.containsKey("shouldNavigateToVerify") &&
+          res["shouldNavigateToVerify"] == true) {
+        errorMessage =
+            ""; // Clear error, user can request resend on verify page
+        notifyListeners();
+        return true;
+      }
+
+      // Default: show error and don't navigate
+      errorMessage = res["error"] ?? "Registration failed";
+      notifyListeners();
+      return false;
     } catch (e) {
       errorMessage = "Unexpected error: ${e.toString()}";
+      notifyListeners();
       return false;
-
     } finally {
       notLoading();
     }
   }
 
-  Future<bool> isEmailRegistered(String email) async {
+  Future<bool?> isEmailRegistered(String email) async {
     if (!validateEmail(email)) {
       return false;
     }
@@ -129,20 +156,47 @@ class AuthState extends ChangeNotifier {
     try {
       loading();
       final res = await AuthService().authEmail(email);
+      print("🔍 AuthState.isEmailRegistered result: $res");
 
-      if (res.containsKey("error") && res["error"] != "User not found") {
-        errorMessage = res["error"];
-        print(errorMessage);
-        return false;
+      // Network error -> Stay on page (return null)
+      if (res.containsKey("isNetworkError") && res["isNetworkError"] == true) {
+        print("   -> Network error detected");
+        errorMessage = res["error"] ?? "Network error";
+        notifyListeners();
+        return null;
       }
 
-      return res["isRegistered"] == true;
+      // Server error but should navigate (500 etc) -> Go to verify (return true)
+      if (res.containsKey("shouldNavigateToVerify") &&
+          res["shouldNavigateToVerify"] == true) {
+        print("   -> shouldNavigateToVerify detected (500 error)");
+        errorMessage = "";
+        return true;
+      }
 
+      // Check for specific error that isn't "User not found"
+      // If "User not found" (404), isRegistered is false.
+      // If "User not verified" (400), isRegistered is true.
+      if (res.containsKey("error") &&
+          res["isRegistered"] != false &&
+          res["isRegistered"] != true) {
+        print("   -> Unknown error detected");
+        // Unknown error
+        errorMessage = res["error"];
+        notifyListeners();
+        return null;
+      }
+
+      errorMessage = "";
+      final isReg = res["isRegistered"] == true;
+      print("   -> returning isRegistered: $isReg");
+      return isReg;
     } catch (e) {
-      errorMessage = e.toString();
+      print("🚨 AuthState Exception: $e");
+      errorMessage = "Unexpected error: ${e.toString()}";
       print(errorMessage);
-      return false;
-
+      notifyListeners();
+      return null;
     } finally {
       notLoading();
       notifyListeners();
@@ -182,5 +236,4 @@ class AuthState extends ChangeNotifier {
       notLoading();
     }
   }
-
 }

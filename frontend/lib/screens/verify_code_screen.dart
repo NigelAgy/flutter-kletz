@@ -62,7 +62,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       auth.email,
     ); // or a dedicated resend method
 
-    if (success) {
+    if (success == true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Verification code resent!"),

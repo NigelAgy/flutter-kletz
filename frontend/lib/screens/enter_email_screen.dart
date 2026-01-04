@@ -10,28 +10,35 @@ class EmailEntryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final authState = context.watch<AuthState>();
 
     void goToNextPage() async {
-      
-      if(!authState.validateEmail(authState.email)){
+      if (!authState.validateEmail(authState.email)) {
         return;
       }
-      bool isRegistered = await authState.isEmailRegistered(authState.email);
+      // Returns true (verify), false (register), or null (error)
+      bool? isRegistered = await authState.isEmailRegistered(authState.email);
+      print("🔍 EmailEntryScreen isRegistered: $isRegistered");
 
-      if(isRegistered){
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) =>
-              VerifyCodeScreen(email: authState.email, fromRegister: false)),
-        );
+      if (isRegistered == null) {
+        // Error occurred, stay on page
+        return;
       }
-      else{
+
+      if (isRegistered) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) =>
-              RegisterScreen(email: authState.email)),
+          MaterialPageRoute(
+            builder: (context) =>
+                VerifyCodeScreen(email: authState.email, fromRegister: false),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RegisterScreen(email: authState.email),
+          ),
         );
       }
     }
@@ -79,10 +86,16 @@ class EmailEntryScreen extends StatelessWidget {
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 40,
+                    ),
                     child: Column(
                       children: [
-                        const Text('Enter email', style: TextStyle(fontSize: 30)),
+                        const Text(
+                          'Enter email',
+                          style: TextStyle(fontSize: 30),
+                        ),
                         const SizedBox(height: 20),
                         TextField(
                           onChanged: (value) => authState.setEmail(value),
@@ -90,22 +103,29 @@ class EmailEntryScreen extends StatelessWidget {
                             hintText: "Email",
                             prefixIcon: Icon(Icons.mail),
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.all(Radius.circular(30)),
+                              borderRadius: BorderRadius.all(
+                                Radius.circular(30),
+                              ),
                             ),
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 14,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 20),
                         LoadingButton(
                           text: "Next step",
                           isLoading: authState.isLoading,
-                          onPressed: () {goToNextPage();},
+                          onPressed: () {
+                            goToNextPage();
+                          },
                         ),
                         const SizedBox(height: 20),
-                            if (authState.errorMessage.isNotEmpty)
-                               Text("${authState.errorMessage}"),
+                        if (authState.errorMessage.isNotEmpty)
+                          Text("${authState.errorMessage}"),
                       ],
                     ),
                   ),
