@@ -12,6 +12,7 @@ import authRoutes from "./routes/authRoutes";
 import challengesRoutes from "./routes/challengesRoutes";
 import leaderboardRoutes from "./routes/leaderboardRoutes";
 import historyRoutes from "./routes/historyRoutes";
+import locationRoutes from "./routes/locationRoutes";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/challenges", challengesRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 app.use("/api/history", historyRoutes);
+app.use("/api/location", locationRoutes);
 
 app.get("/", (_, res: Response) => {
   res.send("home url");
