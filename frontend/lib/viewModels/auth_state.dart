@@ -236,4 +236,29 @@ class AuthState extends ChangeNotifier {
       notLoading();
     }
   }
+
+  Future<bool> resendCode() async {
+    if (!validateEmail(email)) return false;
+
+    try {
+      loading();
+      final res = await AuthService().resendCode(email);
+      
+      if (res['success'] == true) {
+        errorMessage = "";
+        notifyListeners();
+        return true;
+      } else {
+        errorMessage = res['error'] ?? "Failed to resend code";
+        notifyListeners();
+        return false;
+      }
+    } catch (e) {
+      errorMessage = "Unexpected error: ${e.toString()}";
+      notifyListeners();
+      return false;
+    } finally {
+      notLoading();
+    }
+  }
 }

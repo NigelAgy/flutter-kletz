@@ -97,7 +97,7 @@ class MainNavigationScreen extends StatelessWidget {
             color: Colors.white,
             child: Column(
               children: [
-                PointsStreakHeader(),
+                PointsStreakHeader(showUserInfo: generalState.currentIndex == 2),
                 SizedBox(height: 20),
                 Expanded(
                   child: screens[generalState.currentIndex], // takes remaining space

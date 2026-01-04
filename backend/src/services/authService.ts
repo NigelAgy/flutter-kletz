@@ -1,6 +1,10 @@
-import { Prisma } from "../generated/prisma/client";
-import prisma from "../prisma";
-import { ChallengeType } from "../constants/databaseConstants";
+import { Prisma } from '../generated/prisma/client';
+import prisma from '../prisma';
+import { ChallengeType } from '../constants/databaseConstants';
+import bcrypt from 'bcrypt';
+import { generateVerificationCode } from '../utils/emailServiceUtils';
+import { sendVerificationEmail } from './emailService';
+import { VERIFICATION_CODE_EXPIRES_AT } from '../constants/defualtValues';
 
 /**
  * Assigns initial challenges (daily, weekly, extra) to a new user.
@@ -75,4 +79,51 @@ export async function assignInitialChallenges(
   });
 
   return true;
+}
+
+/**
+ * Generates a verification code, logs it, saves it to the database, and sends it via email.
+ *
+ * @param {Prisma.userGetPayload<{}>} user - The user to send the code to.
+ * @param {string | null} userAgent - The user agent string from the request.
+ * @returns {Promise<{verificationCode: any, sentSuccessful: boolean}>}
+ */
+export async function sendUserVerificationCode(
+  user: Prisma.userGetPayload<{}>,
+  userAgent: string | null,
+  isResend: boolean = false
+) {
+  if (!user.email) {
+    console.error(
+      `[AuthService] Verification code for user ${user.id} failed: No email`
+    );
+    return { verificationCode: null, sentSuccessful: false };
+  }
+
+  const saltRounds = 10;
+  const code = generateVerificationCode();
+  const codeHash = await bcrypt.hash(code, saltRounds);
+
+  // Logger for the email codes
+  if (isResend) {
+    console.log('======= RESEND VERIFICATION CODE =======');
+    console.log(`[AuthService] Verification code for ${user.email}: ${code}`);
+    console.log('========================================');
+  } else {
+    console.log(`[AuthService] Verification code for ${user.email}: ${code}`);
+  }
+
+  const verificationCode = await prisma.verification_code.create({
+    data: {
+      user_id: user.id,
+      code_hash: codeHash,
+      expires_at: VERIFICATION_CODE_EXPIRES_AT(),
+      used: false,
+      user_agent: userAgent,
+    },
+  });
+
+  const sentSuccessful = await sendVerificationEmail(user.email, code);
+
+  return { verificationCode, sentSuccessful };
 }

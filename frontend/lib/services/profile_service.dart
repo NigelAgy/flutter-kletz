@@ -4,9 +4,9 @@ import 'api_client.dart';
 class ProfileService {
   final Dio _dio = ApiClient().dio;
 
-  Future<List<Map<String, dynamic>>> getLeaderboard() async {
+  Future<List<Map<String, dynamic>>> getLeaderboard({String sortBy = 'total_points'}) async {
     try {
-      final response = await _dio.get('/leaderboard');
+      final response = await _dio.get('/leaderboard', queryParameters: {'sort': sortBy});
 
       final data = response.data;
 

@@ -3,6 +3,7 @@ class User {
   final String email;
   final String username;
   final int totalPoints;
+  final int streak;
 
 
   User({
@@ -10,6 +11,7 @@ class User {
     required this.email,
     required this.username,
     required this.totalPoints,
+    required this.streak,
   });
 
   // Parse JSON to User
@@ -19,6 +21,7 @@ class User {
       email: json['email'],
       username: json['username'],
       totalPoints: json['total_points'] ?? 0,
+      streak: json['streak'] ?? 0,
     );
   }
 
@@ -29,6 +32,7 @@ class User {
       'email': email,
       'username': username,
       'total_points': totalPoints,
+      'streak': streak,
     };
   }
 }

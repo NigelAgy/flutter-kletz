@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:frontend/styles/colors.dart';
 import 'package:frontend/models/challenge_item.dart';
-import 'package:frontend/widgets/custom_button.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 class WeeklyChallengeCard extends StatefulWidget {
@@ -11,12 +9,13 @@ class WeeklyChallengeCard extends StatefulWidget {
   final ValueChanged<int> onClickDone;
   final ValueChanged<int> onIndexChanged;
 
-  const WeeklyChallengeCard(this.data,
-      this.initialIndex,
-      this.onClickDone,
-      this.onIndexChanged, {
-        super.key,
-      });
+  const WeeklyChallengeCard(
+    this.data,
+    this.initialIndex,
+    this.onClickDone,
+    this.onIndexChanged, {
+    super.key,
+  });
 
   @override
   _WeeklyChallengeCardState createState() => _WeeklyChallengeCardState();
@@ -30,7 +29,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
   void initState() {
     super.initState();
     currentIndex = widget.initialIndex;
-    _pageController = new PageController(initialPage: widget.initialIndex);
+    _pageController = PageController(initialPage: widget.initialIndex);
   }
 
   @override
@@ -41,146 +40,178 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
 
   @override
   Widget build(BuildContext context) {
-    late int completedChallengesCount = widget.data
-        .where((c) => c.isCompleted)
-        .length;
+    int completedCount = widget.data.where((c) => c.isCompleted).length;
+    double progress =
+        widget.data.isEmpty ? 0 : completedCount / widget.data.length;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 30),
-      width: 350,
-      height: 220,
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(17),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            blurRadius: 4,
-            offset: const Offset(0, 3),
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // HEADER -------------------------------------------------------
+          // Header with Progress
           Padding(
-            padding: EdgeInsets.only(left: 20),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                SvgPicture.asset("assets/icons/personal.svg"),
-                const SizedBox(width: 20),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF4E5), // Light orange bg
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.emoji_events_rounded,
+                    color: Color(0xFFFF9800),
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Weekly Goals',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1A1A2E),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: Colors.grey[100],
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            Color(0xFFFF9800),
+                          ),
+                          minHeight: 6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 16),
                 Text(
-                  "Weekly Challenges ${currentIndex + 1}/${widget.data.length}",
+                  '$completedCount/${widget.data.length}',
                   style: const TextStyle(
-                    fontSize: 20,
                     fontWeight: FontWeight.bold,
+                    color: Color(0xFF6B7280),
                   ),
                 ),
               ],
             ),
           ),
 
-          // PAGEVIEW ----------------------------------------------------
+          const SizedBox(height: 20),
+
+          // Challenge Carousel
           SizedBox(
-            height: 50,
+            height: 120, // Height for title and description
             child: PageView.builder(
               controller: _pageController,
               itemCount: widget.data.length,
               onPageChanged: (index) {
-                setState(() {
-                  currentIndex = index;
-                });
+                setState(() => currentIndex = index);
                 widget.onIndexChanged(index);
               },
               itemBuilder: (context, index) {
+                final item = widget.data[index];
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Text(
-                    widget.data[index].title,
-                    textAlign: TextAlign.center,
-                    softWrap: true,
-                    style: const TextStyle(fontSize: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        item.title,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1A1A2E),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (item.isCompleted)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                size: 16,
+                                color: appColors.green,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                "Completed",
+                                style: TextStyle(
+                                  color: appColors.green,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },
             ),
           ),
 
-          // BUTTON ROW --------------------------------------------------
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Container(
-                  height: 50,
-                  width: 200,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE4D9FF),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.4), // shadow color
-                        spreadRadius: 1, // how much the shadow spreads
-                        blurRadius: 2, // blur effect
-                        offset: Offset(0, 3), // x and y offset
-                      ),
-                    ],
+          // Footer
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                SmoothPageIndicator(
+                  controller: _pageController,
+                  count: widget.data.length,
+                  effect: ExpandingDotsEffect(
+                    activeDotColor: const Color(0xFFFF9800),
+                    dotColor: Colors.grey[300]!,
+                    dotHeight: 8,
+                    dotWidth: 8,
+                    spacing: 4,
                   ),
-                  alignment: Alignment.center,
-                  child:
-                  Padding(
-                    padding:EdgeInsets.symmetric(horizontal: 20)
-                    , child:
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      spacing: 20,
-                      children: [
-                        SvgPicture.asset("assets/icons/calendar.svg"),
-                        Text(
-                          "${completedChallengesCount}/${widget.data
-                              .length} Complete",
-                          style: const TextStyle(fontSize: 17),
+                ),
+                const SizedBox(height: 20),
+                if (!widget.data[currentIndex].isCompleted)
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => widget.onClickDone(currentIndex),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1A1A2E),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      ],
-                    ),)
-              ),
-
-              CustomButton(
-                text: "Done",
-                textColor: Colors.white,
-                backgroundColor: const Color(0xFF2F793A),
-                onPressed: () {
-                  setState(() {
-                    //widget.onClickDone(widget.data[currentIndex].id);
-                  });
-                },
-              ),
-            ],
-          ),
-
-          // INDICATORS ---------------------------------------------------
-          AnimatedSmoothIndicator(
-            activeIndex: currentIndex,
-            count: widget.data.length,
-            effect: CustomizableEffect(
-              activeDotDecoration: DotDecoration(
-                width: 70,
-                height: 12,
-                color: Colors.grey,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              dotDecoration: DotDecoration(
-                width: 70,
-                height: 12,
-                color: appColors.lightGrey,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              inActiveColorOverride: (i) {
-                return widget.data[i].isCompleted
-                    ? appColors.green
-                    : appColors.lightGrey;
-              },
+                      ),
+                      child: const Text('Mark as Done'),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 48),
+              ],
             ),
           ),
         ],

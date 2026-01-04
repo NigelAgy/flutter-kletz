@@ -1,9 +1,5 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
-
-import 'custom_button.dart';
 
 class DailyChallengeCard extends StatefulWidget {
   final String title;
@@ -26,7 +22,6 @@ class DailyChallengeCard extends StatefulWidget {
 }
 
 class _DailyChallengeCardState extends State<DailyChallengeCard> {
-
   late Duration remaining;
   late DateTime deadline;
   Timer? timer;
@@ -34,16 +29,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
   @override
   void initState() {
     super.initState();
-    _setDeadlineToEndOfDay();
+    deadline = widget.deadline;
     _updateRemaining();
     _startTimer();
-  }
-
-
-  void _setDeadlineToEndOfDay() {
-    final now = DateTime.now();
-    // Set deadline to today at 23:59:59
-    deadline = DateTime(now.year, now.month, now.day, 23, 59, 59);
   }
 
   void _updateRemaining() {
@@ -56,7 +44,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
   }
 
   void _startTimer() {
-    timer = Timer.periodic(Duration(seconds: 1), (timer) {
+    timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
 
       if (widget.isCompleted) {
@@ -82,83 +70,170 @@ class _DailyChallengeCardState extends State<DailyChallengeCard> {
 
   String _formatDuration(Duration d) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
-    return "${twoDigits(d.inHours)}:"
-        "${twoDigits(d.inMinutes.remainder(60))}:"
-        "${twoDigits(d.inSeconds.remainder(60))}";
+    return "${twoDigits(d.inHours)}h ${twoDigits(d.inMinutes.remainder(60))}m";
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 30),
-      width: 350,
-      height: 190,
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: Color(0xFFE4D9FF),
-        borderRadius: BorderRadius.circular(17.0),
+        gradient: const LinearGradient(
+          colors: [Color(0xFF667eea), Color(0xFF764ba2)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4), // shadow color
-            spreadRadius: 1, // how much the shadow spreads
-            blurRadius: 2, // blur effect
-            offset: Offset(0, 3), // x and y offset
+            color: const Color(0xFF764ba2).withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Stack(
         children: [
-          Padding(
-            padding: EdgeInsets.only(left: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                SvgPicture.asset("assets/icons/rising_sun.svg"),
-                Text(
-                  '  Daily Challenge',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ],
+          // Background decoration
+          Positioned(
+            right: -20,
+            top: -20,
+            child: Icon(
+              Icons.wb_sunny_rounded,
+              size: 150,
+              color: Colors.white.withOpacity(0.1),
             ),
           ),
-          Text(widget.title,
-              style: const TextStyle(fontSize: 20)
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Container(
-                height: 50,
-                width: 200,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.4), // shadow color
-                      spreadRadius: 1, // how much the shadow spreads
-                      blurRadius: 2, // blur effect
-                      offset: Offset(0, 3), // x and y offset
+          Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.wb_sunny_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Daily Challenge',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _formatDuration(remaining),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                alignment: Alignment.center,
-                // center the text
-                child: Text(
-                  _formatDuration(remaining),
-                  style: TextStyle(
-                    fontSize: 17,
-                    color: Color(0xFF090909), // same color as button text
+                const SizedBox(height: 24),
+                // Title
+                Text(
+                  widget.title,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    height: 1.2,
                   ),
                 ),
-              ),
-              CustomButton(
-                text: "Done",
-                textColor: Color(0xFF2F793A),
-                backgroundColor: Colors.white,
-                onPressed: () => print("hello"),
-              ),
-            ],
+                const SizedBox(height: 8),
+                Text(
+                  widget.description,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.white.withOpacity(0.9),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Action
+                if (widget.isCompleted)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Completed',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: widget.onClickDone,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: const Color(0xFF667eea),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: const Text(
+                        'Mark as Done',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
         ],
       ),

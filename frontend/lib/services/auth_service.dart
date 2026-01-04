@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import 'api_client.dart';
@@ -23,12 +22,14 @@ class AuthService {
         'expiresAt': response.data['expires_at'],
       };
     } on DioException catch (e) {
-      print("🚨 AuthService DioException: ${e.type}, Status: ${e.response?.statusCode}");
+      print(
+        "🚨 AuthService DioException: ${e.type}, Status: ${e.response?.statusCode}",
+      );
       print("   Response Data: ${e.response?.data}");
-      
+
       if (e.response != null) {
         final statusCode = e.response!.statusCode;
-        
+
         // 404: User not found -> Not registered
         if (statusCode == 404) {
           print("   -> 404: returning isRegistered: false");
@@ -42,13 +43,13 @@ class AuthService {
 
         // 400: User exists but not verified? Or bad request.
         if (statusCode == 400) {
-           print("   -> 400: returning isRegistered: true");
-           return {
-            'isRegistered': true, 
+          print("   -> 400: returning isRegistered: true");
+          return {
+            'isRegistered': true,
             'isVerified': false,
             'verificationSent': false,
             'error': e.response!.data['message'] ?? 'User not verified',
-           };
+          };
         }
 
         // 500 or others: Server error (e.g. email failed) -> Go to verify
@@ -62,10 +63,7 @@ class AuthService {
 
       // Complete network failure
       print("   -> No Response: returning isNetworkError: true");
-      return {
-        'error': _getNetworkErrorMessage(e),
-        'isNetworkError': true
-      };
+      return {'error': _getNetworkErrorMessage(e), 'isNetworkError': true};
     }
   }
 
@@ -73,17 +71,21 @@ class AuthService {
   // REGISTER
   // -------------------------
   Future<Map<String, dynamic>> register(
-      String email, String username, DateTime birthdate) async {
+    String email,
+    String username,
+    DateTime birthdate,
+  ) async {
     try {
-      final response = await _dio.post('/auth/register', data: {
-        'email': email,
-        'username': username,
-        'birthdate': birthdate.toIso8601String(),
-      });
+      final response = await _dio.post(
+        '/auth/register',
+        data: {
+          'email': email,
+          'username': username,
+          'birthdate': birthdate.toIso8601String(),
+        },
+      );
 
-      return {
-        'verificationSent': response.data['verificationSent'] ?? false,
-      };
+      return {'verificationSent': response.data['verificationSent'] ?? false};
     } on DioException catch (e) {
       // If we have a response, it means we reached the server
       // This could be a validation error (400, 409) or server error (500)
@@ -105,7 +107,7 @@ class AuthService {
           'shouldNavigateToVerify': true,
         };
       }
-      
+
       // No response means complete network failure (server down, timeout, etc.)
       // Don't navigate, show error
       return {
@@ -136,8 +138,10 @@ class AuthService {
   // -------------------------
   Future<Map<String, dynamic>> verifyCode(String email, String code) async {
     try {
-      final response =
-      await _dio.post('/auth/verify-code', data: {'email': email, 'code': code});
+      final response = await _dio.post(
+        '/auth/verify-code',
+        data: {'email': email, 'code': code},
+      );
 
       final accessToken = response.data['accessToken'];
       final refreshToken = response.data['refreshToken'];
@@ -158,6 +162,23 @@ class AuthService {
     }
   }
 
+  // -------------------------
+  // RESEND CODE
+  // -------------------------
+  Future<Map<String, dynamic>> resendCode(String email) async {
+    try {
+      final response = await _dio.post(
+        '/auth/resend-code',
+        data: {'email': email},
+      );
+      return {'success': true, 'message': response.data['message']};
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'error': e.response?.data['message'] ?? 'Failed to resend code',
+      };
+    }
+  }
 
   // -------------------------
   // LOGOUT
@@ -186,7 +207,10 @@ class AuthService {
       final response = await _dio.get('/auth/me');
       return response.data;
     } on DioException catch (e) {
-      return {'error': e.response?.data['message'] ?? e.message};
+      return {
+        'error': e.response?.data['message'] ?? e.message,
+        'statusCode': e.response?.statusCode,
+      };
     }
   }
 }

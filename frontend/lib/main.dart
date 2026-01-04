@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -14,47 +13,53 @@ import 'generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() async {
-  // CRITICAL: Initialize Flutter binding before anything else
-  // This is required for native plugins to work properly on iOS
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // Load environment variables
-  await dotenv.load(fileName: ".env");
-
-  debugPaintSizeEnabled = false;
-  debugPaintBaselinesEnabled = false;
-  debugPaintPointersEnabled = false;
-  debugPaintLayerBordersEnabled = false;
-
-  // Error handling for Flutter framework errors
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.presentError(details);
-    if (kDebugMode) {
-      print('Flutter Error: ${details.exception}');
-      print('Stack trace: ${details.stack}');
-    }
-  };
-
-  // Optional: handle platform errors
-  PlatformDispatcher.instance.onError = (error, stack) {
-    if (kDebugMode) {
-      print('Platform Error: $error');
-      print('Stack: $stack');
-    }
-    return true;
-  };
-
-  // Wrap app in error boundary
+  // Catch errors from async operations
   runZonedGuarded(
-    () {
+    () async {
+      // CRITICAL: Initialize Flutter binding INSIDE the zone
+      WidgetsFlutterBinding.ensureInitialized();
+      debugPrint('App starting...');
+
+      // Load environment variables
+      try {
+        await dotenv.load(fileName: ".env");
+        debugPrint('Environment variables loaded successfully');
+      } catch (e) {
+        debugPrint('Error loading environment variables: $e');
+        debugPrint(
+          'Ensure .env file exists in frontend/ directory and is included in pubspec.yaml assets',
+        );
+      }
+
+      debugPaintSizeEnabled = false;
+      debugPaintBaselinesEnabled = false;
+      debugPaintPointersEnabled = false;
+      debugPaintLayerBordersEnabled = false;
+
+      // Error handling for Flutter framework errors
+      FlutterError.onError = (FlutterErrorDetails details) {
+        FlutterError.presentError(details);
+        if (kDebugMode) {
+          print('Flutter Error: ${details.exception}');
+          print('Stack trace: ${details.stack}');
+        }
+      };
+
+      // Optional: handle platform errors
+      PlatformDispatcher.instance.onError = (error, stack) {
+        if (kDebugMode) {
+          print('Platform Error: $error');
+          print('Stack: $stack');
+        }
+        return true;
+      };
+
       runApp(
         MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => GeneralState()),
             ChangeNotifierProvider(create: (_) => AuthState()),
             ChangeNotifierProvider(create: (_) => UserState()),
-
-            // Add more providers here
           ],
           child: const MyApp(),
         ),
@@ -68,7 +73,6 @@ void main() async {
     },
   );
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

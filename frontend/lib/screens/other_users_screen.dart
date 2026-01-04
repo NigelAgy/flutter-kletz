@@ -7,7 +7,6 @@ import 'gps_screen.dart';
 class OtherUsersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-
     final userState = context.watch<UserState>();
     final position = userState.currentPosition;
     final isSharing = userState.isSharingLocation;
@@ -25,13 +24,15 @@ class OtherUsersScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(16.0),
                   child: ElevatedButton(
                     onPressed: () => userState.toggleLocationSharing(),
-                    child: Text(isSharing ? 'Stop Sharing Location' : 'Share Location'),
+                    child: Text(
+                      isSharing ? 'Stop Sharing Location' : 'Share Location',
+                    ),
                   ),
                 ),
                 if (position != null)
                   Text(
                     'Current Position: ${position.latitude.toStringAsFixed(6)}, '
-                        '${position.longitude.toStringAsFixed(6)}',
+                    '${position.longitude.toStringAsFixed(6)}',
                   ),
                 ElevatedButton(
                   onPressed: () {

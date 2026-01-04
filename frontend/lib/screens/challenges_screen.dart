@@ -17,93 +17,61 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
   List<ChallengeItem> personalChallenges = [];
   List<ExtraChallengeCategory> extraChallenges = [];
   ChallengeItem? dailyChallenge = null;
-  bool _hasLoadedChallenge = false; // prevent multiple fetches
   bool _isLoading = true;
   String? _errorMessage;
 
-  void _loadPersonalChallenge(String userId) async {
-    try {
-      ChallengeService service = ChallengeService();
-      final data = await service.getPersonalChallenges(userId);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final user = context.read<UserState>().user;
+      if (user != null) {
+        _loadAllData(user.id);
+      }
+    });
+  }
 
-      if (data.isNotEmpty) {
-        final fetchedChallenges = data
+  Future<void> _loadAllData(String userId) async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final service = ChallengeService();
+
+      final results = await Future.wait([
+        service.getPersonalChallenges(userId),
+        service.getDailyChallenge(userId),
+        service.getRandomChallenges(),
+      ]);
+
+      final personalData = results[0] as List<Map<String, dynamic>>;
+      final dailyData = results[1] as Map<String, dynamic>;
+      final extraData = results[2] as List<Map<String, dynamic>>;
+
+      // Process Personal Challenges
+      List<ChallengeItem> fetchedPersonal = [];
+      if (personalData.isNotEmpty) {
+        fetchedPersonal = personalData
             .map((json) => ChallengeItem.fromJson(json))
             .toList();
-        setState(() {
-          personalChallenges = fetchedChallenges;
-          _isLoading = false;
-        });
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      print('Error loading personal challenges: $e');
-      setState(() {
-        _isLoading = false;
-        _errorMessage = 'Failed to load personal challenges';
-      });
-    }
-  }
-
-  void _loadDailyChallenge(String userId) async {
-    try {
-      ChallengeService service = ChallengeService();
-      final data = await service.getDailyChallenge(userId);
-
-      if (data.containsKey('error')) {
-        print('Error loading daily challenge: ${data['error']}');
-        setState(() {
-          _isLoading = false;
-        });
-        return;
       }
 
-      ChallengeItem newDailyChallenge = ChallengeItem.fromJson(data);
-      setState(() {
-        dailyChallenge = newDailyChallenge;
-      });
-    } catch (e) {
-      print('Error loading daily challenge: $e');
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
+      // Process Daily Challenge
+      ChallengeItem? fetchedDaily;
+      if (!dailyData.containsKey('error')) {
+        fetchedDaily = ChallengeItem.fromJson(dailyData);
+      }
 
-  void _loadExtraChallenges() async {
-    try {
-      ChallengeService service = ChallengeService();
-      final data = await service.getRandomChallenges();
-
-      if (data.isNotEmpty) {
-        // Group by category
-        final Map<String, List<ExtraChallengeItemModel>> grouped = {};
-
-        for (var itemJson in data) {
-          // Temporarily create model without index to get category
-          // We will assign index within category later
-          final category = itemJson['category'] as String? ?? 'Other';
-          if (!grouped.containsKey(category)) {
-            grouped[category] = [];
-          }
-
-          // We'll map properly after grouping to assign indices
-        }
-
-        // Second pass to create models with correct indices
-        List<ExtraChallengeCategory> categories = [];
-
-        // Group raw data first
+      // Process Extra Challenges
+      List<ExtraChallengeCategory> fetchedExtra = [];
+      if (extraData.isNotEmpty) {
         Map<String, List<Map<String, dynamic>>> rawGrouped = {};
-        for (var itemJson in data) {
+        for (var itemJson in extraData) {
           final category = itemJson['category'] as String? ?? 'Other';
-          if (!rawGrouped.containsKey(category)) {
-            rawGrouped[category] = [];
-          }
-          rawGrouped[category]!.add(itemJson);
+          rawGrouped.putIfAbsent(category, () => []).add(itemJson);
         }
 
         rawGrouped.forEach((category, items) {
@@ -113,19 +81,28 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
               ExtraChallengeItemModel.fromJson(items[i], index: i + 1),
             );
           }
-          categories.add(
+          fetchedExtra.add(
             ExtraChallengeCategory(title: category, items: models),
           );
         });
+      }
 
+      if (mounted) {
         setState(() {
-          extraChallenges = categories;
+          personalChallenges = fetchedPersonal;
+          dailyChallenge = fetchedDaily;
+          extraChallenges = fetchedExtra;
           _isLoading = false;
         });
       }
     } catch (e) {
-      print('Error loading extra challenges: $e');
-      // Don't set error message here as it might override other errors or show error when other parts loaded fine
+      print('Error loading challenges: $e');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Failed to load challenges';
+        });
+      }
     }
   }
 
@@ -538,15 +515,14 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<UserState>().user!;
-    final userId = user.id;
+    final user = context.watch<UserState>().user;
 
-    // Only fetch if user exists and we haven't loaded the challenge yet
-    if (!_hasLoadedChallenge) {
-      _hasLoadedChallenge = true; // mark as fetched
-      _loadPersonalChallenge(userId);
-      _loadDailyChallenge(userId);
-      _loadExtraChallenges();
+    if (user == null) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     return Scaffold(
@@ -567,15 +543,27 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           style: TextStyle(color: Colors.red),
                         ),
                       ),
-                    DailyChallengeCard(
-                      dailyChallenge?.title ?? 'No Title',
-                      dailyChallenge?.description ?? '',
-                      DateTime.now().add(Duration(minutes: 1)),
-                      dailyChallenge?.isCompleted ?? false,
-                      dailyChallenge != null
-                          ? () => onClickDone(dailyChallenge!.id)
-                          : () {},
-                    ),
+                    if (dailyChallenge != null)
+                      DailyChallengeCard(
+                        dailyChallenge!.title,
+                        dailyChallenge!.description,
+                        dailyChallenge!.deadline ??
+                            DateTime(
+                              DateTime.now().year,
+                              DateTime.now().month,
+                              DateTime.now().day,
+                              23,
+                              59,
+                              59,
+                            ),
+                        dailyChallenge!.isCompleted,
+                        () => onClickDone(dailyChallenge!.id),
+                      )
+                    else if (!_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Text('No daily challenge available'),
+                      ),
                     if (personalChallenges.isNotEmpty)
                       WeeklyChallengeCard(
                         personalChallenges,

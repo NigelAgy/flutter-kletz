@@ -6,6 +6,7 @@ class ChallengeItem {
   String difficulty;
   String category;
   bool isCompleted;
+  DateTime? deadline;
 
   ChallengeItem(
     this.id,
@@ -14,8 +15,9 @@ class ChallengeItem {
     this.points,
     this.difficulty,
     this.category,
-    this.isCompleted,
-  );
+    this.isCompleted, {
+    this.deadline,
+  });
 
   // Toggle completion
   void setIsCompleted() {
@@ -39,6 +41,7 @@ class ChallengeItem {
       json['completed'] ??
           json['isCompleted'] ??
           false, // Backend returns 'completed'
+      deadline: json['deadline'] != null ? DateTime.parse(json['deadline']) : null,
     );
   }
 

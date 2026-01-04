@@ -23,9 +23,7 @@ class ApiClient {
         connectTimeout: const Duration(seconds: 90),
         receiveTimeout: const Duration(seconds: 90),
         sendTimeout: const Duration(seconds: 90),
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: {"Content-Type": "application/json"},
       ),
     );
 

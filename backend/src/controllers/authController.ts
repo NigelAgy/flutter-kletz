@@ -1,6 +1,9 @@
 import { Request, Response } from 'express';
 import { Prisma } from '../generated/prisma/client';
-import { assignInitialChallenges } from '../services/authService';
+import {
+  assignInitialChallenges,
+  sendUserVerificationCode,
+} from '../services/authService';
 import prisma from '../prisma';
 import crypto from 'crypto';
 import {
@@ -95,13 +98,6 @@ export const register = async (req: Request, res: Response) => {
 
   const saltRounds = 10;
   const code = generateVerificationCode();
-
-  // Log verification code immediately after generation
-  console.log('='.repeat(50));
-  console.log(`📧 [REGISTER] Verification code for ${emailNormalized}:`);
-  console.log(`   Code: ${code}`);
-  console.log('='.repeat(50));
-
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -123,6 +119,42 @@ export const register = async (req: Request, res: Response) => {
   return res.status(200).json({
     verificationSent: true,
     expires_at: verificationCode.expires_at,
+  });
+};
+
+/**
+ * Resends a verification code to the user.
+ *
+ * Endpoint: POST /api/auth/resend-code
+ *
+ * @param {Request} req - Express request object.
+ * @param {Response} res - Express response object.
+ */
+export const resendVerificationCode = async (req: Request, res: Response) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ message: 'email required' });
+
+  const emailNormalized = String(email).trim().toLowerCase();
+  const user = await prisma.user.findUnique({
+    where: { email: emailNormalized },
+  });
+
+  if (!user) return res.status(404).json({ message: 'User not found' });
+
+  // Send verification code (true for isResend)
+  const { sentSuccessful } = await sendUserVerificationCode(
+    user,
+    req.headers['user-agent'] || null,
+    true
+  );
+
+  if (!sentSuccessful)
+    return res.status(500).json({
+      message: 'Failed to sent verification email',
+    });
+
+  return res.status(200).json({
+    message: 'Verification code resent',
   });
 };
 
@@ -153,13 +185,6 @@ export const login = async (req: Request, res: Response) => {
   // Creation and sending of verification code.
   const saltRounds = 10;
   const code = generateVerificationCode();
-
-  // Log verification code immediately after generation
-  console.log('='.repeat(50));
-  console.log(`📧 [LOGIN] Verification code for ${emailNormalized}:`);
-  console.log(`   Code: ${code}`);
-  console.log('='.repeat(50));
-
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({

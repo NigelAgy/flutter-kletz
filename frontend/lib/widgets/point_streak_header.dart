@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../viewModels/user_state.dart'; // adjust import to your project
 
 class PointsStreakHeader extends StatelessWidget {
-  const PointsStreakHeader({Key? key}) : super(key: key);
+  final bool showUserInfo;
+
+  const PointsStreakHeader({Key? key, this.showUserInfo = false}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +15,7 @@ class PointsStreakHeader extends StatelessWidget {
 
     // If user is null, show default 0 values
     final points = user?.totalPoints ?? 0;
-    final streak =  0; // assuming you have a streak field
+    final streak = user?.streak ?? 0;
 
     final width = MediaQuery.of(context).size.width;
 
@@ -27,6 +29,7 @@ class PointsStreakHeader extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center, // Align center vertically
         children: [
 
           /// POINTS (left)
@@ -46,6 +49,33 @@ class PointsStreakHeader extends StatelessWidget {
               ),
             ],
           ),
+
+          /// USER AVATAR (Center, only if showUserInfo is true)
+          if (showUserInfo && user != null)
+            Column(
+              children: [
+                 Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.pinkAccent.withOpacity(0.3),
+                  ),
+                  padding: const EdgeInsets.all(4), // Outer ring thickness
+                  child: CircleAvatar(
+                    radius: 35,
+                    backgroundImage: const AssetImage('assets/images/img.png'), // Placeholder
+                    backgroundColor: Colors.grey.shade200,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  user.username,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
 
           /// STREAK (right)
           Column(
