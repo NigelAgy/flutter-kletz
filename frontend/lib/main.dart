@@ -1,8 +1,7 @@
-import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
-import 'package:frontend/screens/other_users_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/general_state.dart';
 import 'package:frontend/viewModels/user_state.dart';
@@ -109,7 +108,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: OtherUsersScreen() // no need to pass anything
+          home: StartUpScreen() // no need to pass anything
         );
       },
     );

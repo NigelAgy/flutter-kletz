@@ -33,7 +33,7 @@ export const updateLocation = async (req: Request, res: Response) => {
     await prisma.$executeRaw`
       INSERT INTO user_location (user_id, geom, is_discoverable)
       VALUES (
-        ${userId},
+        ${userId}::uuid,  -- cast here
         ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326)::geography,
         ${is_discoverable}
       )
