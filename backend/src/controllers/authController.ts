@@ -342,18 +342,28 @@ export const refresh = async (req: Request, res: Response) => {
       return res.status(403).json({ message: 'Refresh token expired' });
     }
 
-    // Token rotation and updating db.
-    const newAccessToken = generateAccessToken(userId);
-    const newRefreshToken = generateRefreshToken(userId);
-    const newExpiry = computeRefreshExpiry();
+    // Token rotation strategy:
+    // Only rotate refresh token if it expires in less than 7 days.
+    // Otherwise, just return a new access token and the same refresh token.
+    const nowUnix = Math.floor(Date.now() / 1000);
+    const sevenDaysInSeconds = 7 * 24 * 60 * 60;
+    const expiresIn = (payload.exp || 0) - nowUnix;
 
-    await prisma.authSession.update({
-      where: { id: session.id },
-      data: {
-        refresh_token: newRefreshToken,
-        expires_at: newExpiry,
-      },
-    });
+    const newAccessToken = generateAccessToken(userId);
+    let newRefreshToken = token;
+
+    if (expiresIn < sevenDaysInSeconds) {
+      newRefreshToken = generateRefreshToken(userId);
+      const newExpiry = computeRefreshExpiry();
+
+      await prisma.authSession.update({
+        where: { id: session.id },
+        data: {
+          refresh_token: newRefreshToken,
+          expires_at: newExpiry,
+        },
+      });
+    }
 
     return res.json({
       accessToken: newAccessToken,

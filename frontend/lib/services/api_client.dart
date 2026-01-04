@@ -1,5 +1,6 @@
 // lib/api_client.dart
 
+import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -12,6 +13,7 @@ typedef OnUnauthorizedCallback = void Function();
 class ApiClient {
   late final Dio _dio;
   OnUnauthorizedCallback? onUnauthorized;
+  Completer<bool>? _refreshCompleter;
 
   static final ApiClient _instance = ApiClient._internal();
   factory ApiClient() => _instance;
@@ -57,7 +59,23 @@ class ApiClient {
               error.requestOptions.path != 'auth/refresh') {
             print('🔄 401 received, attempting token refresh...');
 
+            // If a refresh is already in progress, wait for it
+            if (_refreshCompleter != null && !_refreshCompleter!.isCompleted) {
+              print('⏳ Waiting for pending refresh...');
+              final success = await _refreshCompleter!.future;
+              if (success) {
+                print('✅ Pending refresh succeeded, retrying request...');
+                final newRequest = await _retryRequest(error.requestOptions);
+                return handler.resolve(newRequest);
+              } else {
+                print('❌ Pending refresh failed.');
+                return handler.next(error);
+              }
+            }
+
+            _refreshCompleter = Completer<bool>();
             final refreshed = await _refreshToken();
+            _refreshCompleter?.complete(refreshed);
 
             if (refreshed) {
               print('🔁 Token refreshed, retrying original request...');
