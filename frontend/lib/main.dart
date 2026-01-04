@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/general_state.dart';
@@ -10,10 +11,13 @@ import 'package:provider/provider.dart';
 import 'generated/l10n.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-void main() {
+void main() async {
   // CRITICAL: Initialize Flutter binding before anything else
   // This is required for native plugins to work properly on iOS
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Load environment variables
+  await dotenv.load(fileName: ".env");
 
   debugPaintSizeEnabled = false;
   debugPaintBaselinesEnabled = false;
@@ -49,7 +53,7 @@ void main() {
           providers: [
             ChangeNotifierProvider(create: (_) => GeneralState()),
             ChangeNotifierProvider(create: (_) => AuthState()),
-            ChangeNotifierProvider(create: (_) => UserState())
+            ChangeNotifierProvider(create: (_) => UserState()),
 
             // Add more providers here
           ],
@@ -130,7 +134,7 @@ class MyApp extends StatelessWidget {
               );
             }
           },
-          home: StartUpScreen() // no need to pass anything
+          home: StartUpScreen(), // no need to pass anything
         );
       },
     );

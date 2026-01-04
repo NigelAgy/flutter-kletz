@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:frontend/screens/challenges_screen.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
 import 'package:frontend/screens/register_screen.dart';
@@ -59,7 +58,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
   void resendCode() async {
     final auth = context.read<AuthState>();
-    final success = await auth.isEmailRegistered(auth.email); // or a dedicated resend method
+    final success = await auth.isEmailRegistered(
+      auth.email,
+    ); // or a dedicated resend method
 
     if (success) {
       ScaffoldMessenger.of(context).showSnackBar(

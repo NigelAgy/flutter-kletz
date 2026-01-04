@@ -2,9 +2,10 @@
 
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:frontend/services/token_storage.dart';
 
-const String BASE_URL = "http://10.0.2.2:4500/api";
+String get BASE_URL => dotenv.env['BASE_URL'] ?? "http://10.0.2.2:4500/api";
 
 typedef OnUnauthorizedCallback = void Function();
 
@@ -21,9 +22,7 @@ class ApiClient {
         baseUrl: BASE_URL,
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 10),
-        headers: {
-      "Content-Type": "application/json",
-      },
+        headers: {"Content-Type": "application/json"},
       ),
     );
 
@@ -39,17 +38,22 @@ class ApiClient {
           print('➡️ Sending request: ${options.method} ${options.path}');
           print('   Headers: ${options.headers}');
           if (options.data != null) print('   Data: ${options.data}');
-          if (options.queryParameters.isNotEmpty) print('   Query: ${options.queryParameters}');
+          if (options.queryParameters.isNotEmpty)
+            print('   Query: ${options.queryParameters}');
           return handler.next(options);
         },
 
         onError: (error, handler) async {
           final statusCode = error.response?.statusCode;
-          print('❌ Error ${statusCode} for request ${error.requestOptions.path}');
-          if (error.response != null) print('   Response: ${error.response?.data}');
+          print(
+            '❌ Error ${statusCode} for request ${error.requestOptions.path}',
+          );
+          if (error.response != null)
+            print('   Response: ${error.response?.data}');
 
           // Prevent refresh loop
-          if (statusCode == 401 && error.requestOptions.path != 'auth/refresh') {
+          if (statusCode == 401 &&
+              error.requestOptions.path != 'auth/refresh') {
             print('🔄 401 received, attempting token refresh...');
 
             final refreshed = await _refreshToken();
@@ -93,8 +97,6 @@ class ApiClient {
     );
   }
 
-
-
   /// Refresh token logic
   Future<bool> _refreshToken() async {
     final refreshToken = await TokenStorage.getRefreshToken();
@@ -102,9 +104,10 @@ class ApiClient {
 
     try {
       final dio = Dio(BaseOptions(baseUrl: BASE_URL));
-      final response = await dio.post('auth/refresh', data: {
-        'token': refreshToken,
-      });
+      final response = await dio.post(
+        'auth/refresh',
+        data: {'token': refreshToken},
+      );
       print('🔄 Refreshing token with refreshToken: $refreshToken');
 
       final newAccess = response.data['accessToken'];
@@ -134,11 +137,11 @@ class ApiClient {
   Dio get dio => _dio;
 
   Future<Response> uploadFile(
-      String endpoint,
-      File file, {
-        String fieldName = "file",
-        Map<String, dynamic>? data,
-      }) async {
+    String endpoint,
+    File file, {
+    String fieldName = "file",
+    Map<String, dynamic>? data,
+  }) async {
     final formData = FormData.fromMap({
       fieldName: await MultipartFile.fromFile(
         file.path,
