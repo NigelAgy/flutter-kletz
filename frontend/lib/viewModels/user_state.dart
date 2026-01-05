@@ -39,6 +39,14 @@ class UserState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Manually add points (optimistic update)
+  void addPoints(int points) {
+    if (_user != null) {
+      _user = _user!.copyWith(totalPoints: _user!.totalPoints + points);
+      notifyListeners();
+    }
+  }
+
   // Refresh user data from API
   Future<void> refreshUser() async {
     final service = AuthService();

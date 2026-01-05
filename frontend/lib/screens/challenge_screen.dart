@@ -40,9 +40,15 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           points = int.tryParse(data['points'].toString());
         }
         
+        
         setState(() {
           _earnedPoints = points;
         });
+
+        // Optimistically update points locally
+        if (points != null && points > 0) {
+          Provider.of<UserState>(context, listen: false).addPoints(points);
+        }
         
         // Refresh global user state (so points update in profile)
         Provider.of<UserState>(context, listen: false).refreshUser();

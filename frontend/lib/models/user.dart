@@ -35,4 +35,20 @@ class User {
       'streak': streak,
     };
   }
+
+  User copyWith({
+    String? id,
+    String? email,
+    String? username,
+    int? totalPoints,
+    int? streak,
+  }) {
+    return User(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      username: username ?? this.username,
+      totalPoints: totalPoints ?? this.totalPoints,
+      streak: streak ?? this.streak,
+    );
+  }
 }
