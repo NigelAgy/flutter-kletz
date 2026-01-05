@@ -21,6 +21,13 @@ import bcrypt from 'bcrypt';
 import { generateVerificationCode } from '../utils/emailServiceUtils';
 import { sendVerificationEmail } from '../services/emailService';
 
+// Logger helper for AuthController
+const logAuth = (message: string, type: 'info' | 'warn' | 'error' = 'info') => {
+  const color =
+    type === 'info' ? '\x1b[36m' : type === 'warn' ? '\x1b[33m' : '\x1b[31m'; // Cyan, Yellow, Red
+  console.log(`${color}[AuthController] ${message}\x1b[0m`);
+};
+
 /**
  * Handles user registration
  *
@@ -32,15 +39,19 @@ import { sendVerificationEmail } from '../services/emailService';
  * @returns {Promise<Response>} The response object with status and message.
  */
 export const register = async (req: Request, res: Response) => {
+  logAuth(`Register request received for email: ${req.body.email}`);
   // Validation of request data.
   const { email, username, birthdate } = req.body;
-  if (!email || !username || !birthdate)
+  if (!email || !username || !birthdate) {
+    logAuth('Register failed: missing fields', 'warn');
     return res
       .status(400)
       .json({ message: 'email, username or birthdate is missing' });
+  }
 
   const birthdateObject = new Date(birthdate);
   if (isNaN(birthdateObject.valueOf())) {
+    logAuth('Register failed: invalid birthdate', 'warn');
     return res.status(400).json({
       message: 'Invalid birthdate format',
     });
@@ -57,10 +68,12 @@ export const register = async (req: Request, res: Response) => {
     age--;
   }
 
-  if (age < MINIMUM_AGE)
+  if (age < MINIMUM_AGE) {
+    logAuth(`Register failed: User too young (${age})`, 'warn');
     return res.status(400).json({
       message: `User must be at least ${MINIMUM_AGE} years old`,
     });
+  }
 
   const emailNormalized = String(email).trim().toLowerCase();
   let user = await prisma.user.findUnique({
@@ -70,6 +83,7 @@ export const register = async (req: Request, res: Response) => {
   });
 
   if (user && user.verified) {
+    logAuth(`Register failed: Email already exists ${emailNormalized}`, 'warn');
     return res
       .status(409)
       .json({ message: 'User with this email already exists' });
@@ -77,6 +91,7 @@ export const register = async (req: Request, res: Response) => {
 
   // Creation, verification code db actions and sending email.
   if (!user) {
+    logAuth(`Creating new user: ${emailNormalized}`);
     user = await prisma.user.create({
       data: {
         email: emailNormalized,
@@ -98,6 +113,7 @@ export const register = async (req: Request, res: Response) => {
 
   const saltRounds = 10;
   const code = generateVerificationCode();
+  logAuth(`>>> VERIFICATION CODE for ${emailNormalized}: ${code} <<<`, 'warn');
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -110,12 +126,16 @@ export const register = async (req: Request, res: Response) => {
     },
   });
 
+  logAuth(`Sending verification email to ${emailNormalized}`);
   const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
-  if (!sentSuccessful)
+  if (!sentSuccessful) {
+    logAuth('Failed to send verification email', 'error');
     return res.status(500).json({
       message: 'Failed to sent verification email',
     });
+  }
 
+  logAuth(`Register success, verification sent to ${emailNormalized}`);
   return res.status(200).json({
     verificationSent: true,
     expires_at: verificationCode.expires_at,
@@ -131,15 +151,22 @@ export const register = async (req: Request, res: Response) => {
  * @param {Response} res - Express response object.
  */
 export const resendVerificationCode = async (req: Request, res: Response) => {
+  logAuth(`Resend code request for: ${req.body.email}`);
   const { email } = req.body;
-  if (!email) return res.status(400).json({ message: 'email required' });
+  if (!email) {
+    logAuth('Resend code failed: email missing', 'warn');
+    return res.status(400).json({ message: 'email required' });
+  }
 
   const emailNormalized = String(email).trim().toLowerCase();
   const user = await prisma.user.findUnique({
     where: { email: emailNormalized },
   });
 
-  if (!user) return res.status(404).json({ message: 'User not found' });
+  if (!user) {
+    logAuth('Resend code failed: User not found', 'warn');
+    return res.status(404).json({ message: 'User not found' });
+  }
 
   // Send verification code (true for isResend)
   const { sentSuccessful } = await sendUserVerificationCode(
@@ -148,11 +175,14 @@ export const resendVerificationCode = async (req: Request, res: Response) => {
     true
   );
 
-  if (!sentSuccessful)
+  if (!sentSuccessful) {
+    logAuth('Resend code failed: Email send error', 'error');
     return res.status(500).json({
       message: 'Failed to sent verification email',
     });
+  }
 
+  logAuth(`Verification code resent to ${emailNormalized}`);
   return res.status(200).json({
     message: 'Verification code resent',
   });
@@ -169,22 +199,32 @@ export const resendVerificationCode = async (req: Request, res: Response) => {
  * @returns {Promise<Response>} The response object with status and user data.
  */
 export const login = async (req: Request, res: Response) => {
+  logAuth(`Login request for: ${req.body.email}`);
   // Verification if user exists and is verified.
   const { email } = req.body;
-  if (!email) return res.status(400).json({ message: 'email required' });
+  if (!email) {
+    logAuth('Login failed: email missing', 'warn');
+    return res.status(400).json({ message: 'email required' });
+  }
 
   const emailNormalized = String(email).trim().toLowerCase();
   const user = await prisma.user.findUnique({
     where: { email: emailNormalized },
   });
 
-  if (!user) return res.status(404).json({ message: 'User not found' });
-  if (!user.verified)
+  if (!user) {
+    logAuth(`Login failed: User not found ${emailNormalized}`, 'warn');
+    return res.status(404).json({ message: 'User not found' });
+  }
+  if (!user.verified) {
+    logAuth(`Login failed: User not verified ${emailNormalized}`, 'warn');
     return res.status(400).json({ message: 'User is not verified' });
+  }
 
   // Creation and sending of verification code.
   const saltRounds = 10;
   const code = generateVerificationCode();
+  logAuth(`>>> VERIFICATION CODE for ${emailNormalized}: ${code} <<<`, 'warn');
   const codeHash = await bcrypt.hash(code, saltRounds);
 
   const verificationCode = await prisma.verification_code.create({
@@ -198,11 +238,14 @@ export const login = async (req: Request, res: Response) => {
   });
 
   const sentSuccessful = await sendVerificationEmail(emailNormalized, code);
-  if (!sentSuccessful)
+  if (!sentSuccessful) {
+    logAuth('Login failed: Email send error', 'error');
     return res.status(500).json({
       message: 'Failed to sent verification email',
     });
+  }
 
+  logAuth(`Login: Verification code sent to ${emailNormalized}`);
   return res.status(200).json({
     verificationSent: true,
     expires_at: verificationCode.expires_at,
@@ -221,41 +264,54 @@ export const login = async (req: Request, res: Response) => {
  * @returns {Promise<Response>} The response object containing status, user info, and tokens.
  */
 export const verifyCode = async (req: Request, res: Response) => {
+  logAuth(`Verify code request for: ${req.body.email}`);
   // Checking if user and according verification code exists/is valid or not.
   const { email, code } = req.body;
-  if (!email || !code)
+  if (!email || !code) {
+    logAuth('Verify code failed: fields missing', 'warn');
     return res
       .status(400)
       .json({ message: 'email or verification is missing.' });
+  }
 
   const emailNormalized = String(email).trim().toLowerCase();
 
   const user = await prisma.user.findUnique({
     where: { email: emailNormalized },
   });
-  if (!user) return res.status(400).json({ message: 'user not found' });
+  if (!user) {
+    logAuth('Verify code failed: User not found', 'warn');
+    return res.status(400).json({ message: 'user not found' });
+  }
 
   const verificationCode = await prisma.verification_code.findFirst({
     where: { user_id: user.id },
     orderBy: { created_at: 'desc' },
   });
 
-  if (!verificationCode)
+  if (!verificationCode) {
+    logAuth('Verify code failed: Code not found in DB', 'warn');
     return res.status(400).json({ message: 'Verification code not found' });
+  }
 
-  if (verificationCode.used)
+  if (verificationCode.used) {
+    logAuth('Verify code failed: Code already used', 'warn');
     return res.status(400).json({ message: 'Verification code is used' });
+  }
 
   if (
     verificationCode.expires_at &&
     verificationCode.expires_at.getTime() < Date.now()
   ) {
+    logAuth('Verify code failed: Code expired', 'warn');
     return res.status(400).json({ message: 'Verification code expired' });
   }
 
   const isValid = await bcrypt.compare(code, verificationCode.code_hash);
-  if (!isValid)
+  if (!isValid) {
+    logAuth('Verify code failed: Invalid code hash', 'warn');
     return res.status(400).json({ message: 'invalid verification code' });
+  }
 
   // Updating db user to verified and code used.
   await prisma.$transaction([
@@ -274,6 +330,7 @@ export const verifyCode = async (req: Request, res: Response) => {
   });
 
   if (alreadyHasChallenges === 0) {
+    logAuth(`Assigning initial challenges to user ${user.id}`);
     await assignInitialChallenges(user);
   }
 
@@ -293,6 +350,7 @@ export const verifyCode = async (req: Request, res: Response) => {
     },
   });
 
+  logAuth(`Verify success: Logged in user ${user.email}`);
   return res.status(201).json({
     user: {
       id: user.id,
@@ -314,6 +372,7 @@ export const verifyCode = async (req: Request, res: Response) => {
  * @param {Response} res - Express response object for sending back new tokens.
  */
 export const refresh = async (req: Request, res: Response) => {
+  logAuth('Token refresh request received');
   // Check if token exists and if is still valid.
   const tokenFromBody = req.body?.token;
   const authHeader = req.headers.authorization;
@@ -321,8 +380,10 @@ export const refresh = async (req: Request, res: Response) => {
     tokenFromBody ||
     (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : null);
 
-  if (!token)
+  if (!token) {
+    logAuth('Refresh failed: No token provided', 'warn');
     return res.status(401).json({ message: 'Refresh token required' });
+  }
 
   try {
     const payload = verifyRefreshToken(token);
@@ -332,12 +393,15 @@ export const refresh = async (req: Request, res: Response) => {
       where: { refresh_token: token },
     });
 
-    if (!session)
+    if (!session) {
+      logAuth('Refresh failed: Session not found/revoked', 'warn');
       return res
         .status(403)
         .json({ message: 'Refresh token not found (revoked?)' });
+    }
 
     if (session.expires_at && new Date(session.expires_at) < new Date()) {
+      logAuth('Refresh failed: Token expired in DB', 'warn');
       await prisma.authSession.delete({ where: { id: session.id } });
       return res.status(403).json({ message: 'Refresh token expired' });
     }
@@ -353,6 +417,7 @@ export const refresh = async (req: Request, res: Response) => {
     let newRefreshToken = token;
 
     if (expiresIn < sevenDaysInSeconds) {
+      logAuth(`Rotating refresh token for user ${userId}`);
       newRefreshToken = generateRefreshToken(userId);
       const newExpiry = computeRefreshExpiry();
 
@@ -363,6 +428,8 @@ export const refresh = async (req: Request, res: Response) => {
           expires_at: newExpiry,
         },
       });
+    } else {
+      logAuth(`Reusing refresh token for user ${userId} (valid > 7 days)`);
     }
 
     return res.json({
@@ -370,6 +437,7 @@ export const refresh = async (req: Request, res: Response) => {
       refreshToken: newRefreshToken,
     });
   } catch (err) {
+    logAuth(`Refresh failed: Invalid token - ${err}`, 'error');
     return res.status(403).json({ message: 'Invalid refresh token' });
   }
 };
@@ -388,11 +456,14 @@ export const logout = async (req: Request, res: Response) => {
     (req.headers.authorization?.startsWith('Bearer ')
       ? req.headers.authorization.split(' ')[1]
       : null);
-  if (!token)
+  if (!token) {
+    logAuth('Logout failed: No token provided', 'warn');
     return res
       .status(400)
       .json({ message: 'Refresh token required to logout' });
+  }
 
+  logAuth('Logout: removing session');
   await prisma.authSession.deleteMany({ where: { refresh_token: token } });
 
   return res.json({ message: 'Logged out' });
@@ -410,6 +481,7 @@ export const me = async (req: any, res: Response) => {
   const userId = req.userId;
   if (!userId) return res.status(401).json({ message: 'Unauthorized' });
 
+  logAuth(`Me endpoint called for user ${userId}`);
   const user = await prisma.user.findUnique({ where: { id: userId } });
   if (!user) return res.status(404).json({ message: 'User not found' });
 

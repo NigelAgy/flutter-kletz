@@ -58,7 +58,7 @@ class MainNavigationScreen extends StatelessWidget {
     ];
 
     final List<Widget> screens = <Widget>[
-      OtherUsersScreen(),
+      const OtherUsersScreen(),
       ChallengesScreen(),
       ProfileScreen(),
     ];

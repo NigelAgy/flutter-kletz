@@ -6,7 +6,9 @@ import 'package:dio/dio.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:frontend/services/token_storage.dart';
 
-String get BASE_URL => dotenv.env['BASE_URL'] ?? "http://10.0.2.2:4500/api";
+import 'package:frontend/config/app_config.dart';
+
+String get BASE_URL => AppConfig.baseUrl;
 
 typedef OnUnauthorizedCallback = void Function();
 

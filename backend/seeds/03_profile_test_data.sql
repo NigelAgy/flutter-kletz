@@ -68,7 +68,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Give Compliment';
+WHERE u.username = 'alice' AND c.title = 'Compliment Outfit';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -79,7 +79,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Check-In';
+WHERE u.username = 'alice' AND c.title = 'Weekend Plans';
 
 -- Tuesday: 2 challenges completed
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -91,7 +91,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Morning Greeting';
+WHERE u.username = 'alice' AND c.title = 'Weather Chat';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -102,7 +102,7 @@ SELECT
   c.points,
   3
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'High-Five';
+WHERE u.username = 'alice' AND c.title = 'Local Recommendation';
 
 -- Wednesday: 4 challenges completed (busy day!)
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -114,7 +114,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Share a Joke';
+WHERE u.username = 'alice' AND c.title = 'Coffee Preference';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -125,7 +125,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Ask About Hobby';
+WHERE u.username = 'alice' AND c.title = 'Travel Dreams';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -136,7 +136,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Teach Something';
+WHERE u.username = 'alice' AND c.title = 'Recent Movie';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -147,7 +147,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'New Greeting';
+WHERE u.username = 'alice' AND c.title = 'Music Genre';
 
 -- Thursday: 1 challenge completed (light day)
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -159,7 +159,7 @@ SELECT
   c.points,
   3
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Random Question';
+WHERE u.username = 'alice' AND c.title = 'Favorite Season';
 
 -- Friday: 5 challenges completed (great day!)
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -171,7 +171,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Dance Challenge';
+WHERE u.username = 'alice' AND c.title = 'Dream Job';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -182,7 +182,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Sing Together';
+WHERE u.username = 'alice' AND c.title = 'Book Recommendation';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -193,7 +193,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Story Time';
+WHERE u.username = 'alice' AND c.title = 'Hidden Talent';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -204,7 +204,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Share Memory';
+WHERE u.username = 'alice' AND c.title = 'Best Advice';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -215,7 +215,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Mini Game';
+WHERE u.username = 'alice' AND c.title = 'Life Highlight';
 
 -- Saturday: 2 challenges completed
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -238,7 +238,7 @@ SELECT
   c.points,
   3
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Check-In';
+WHERE u.username = 'alice' AND c.title = 'Weekend Plans';
 
 -- Sunday: 3 challenges completed
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -250,7 +250,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Morning Greeting';
+WHERE u.username = 'alice' AND c.title = 'Weather Chat';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -261,7 +261,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'Give Compliment';
+WHERE u.username = 'alice' AND c.title = 'Compliment Outfit';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -272,7 +272,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.username = 'alice' AND c.title = 'High-Five';
+WHERE u.username = 'alice' AND c.title = 'Local Recommendation';
 
 -- -----------------------
 -- History for other users (to make leaderboard more realistic)
@@ -416,4 +416,3 @@ CROSS JOIN LATERAL (
   SELECT id, points FROM challenge ORDER BY random() LIMIT 10
 ) c
 WHERE u.username = 'alice';
-

@@ -8,8 +8,12 @@
     <string>This app needs Bluetooth access to scan for nearby devices.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs location access to track your position and find nearby users.</string>
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This app needs location access to track your position and find nearby users.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>This app needs camera access to take verification photos.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>This app needs microphone access for camera features.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -49,6 +53,11 @@
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 </dict>

@@ -1,23 +1,23 @@
 -- -----------------------
--- Seed challenges (15)
+-- Seed challenges (15) - Focused on Small Talk
 -- -----------------------
 INSERT INTO challenge (title, description, points, difficulty, category)
 VALUES
   ('Say Hello', 'Greet someone in your inner circle', 2, 'easy', 'inner circle'),
-  ('Morning Greeting', 'Say good morning to a friend', 2, 'easy', 'inner circle'),
-  ('Check-In', 'Ask someone how they are doing', 2, 'easy', 'outer circle'),
-  ('Give Compliment', 'Compliment someone', 2, 'easy', 'strangers'),
-  ('Share a Joke', 'Tell a joke to someone', 5, 'medium', 'inner circle'),
-  ('Ask About Hobby', 'Ask someone about their hobby', 5, 'medium', 'outer circle'),
-  ('Teach Something', 'Teach someone a small skill', 5, 'medium', 'strangers'),
-  ('Dance Challenge', 'Dance with a stranger for 1 minute', 10, 'hard', 'strangers'),
-  ('Sing Together', 'Sing a song with someone', 10, 'hard', 'outer circle'),
-  ('Story Time', 'Tell a story to someone', 10, 'hard', 'inner circle'),
-  ('New Greeting', 'Try a new greeting with someone', 2, 'easy', 'outer circle'),
-  ('Random Question', 'Ask a random question', 5, 'medium', 'strangers'),
-  ('High-Five', 'Give a high-five to someone', 2, 'easy', 'strangers'),
-  ('Share Memory', 'Share a memory with someone', 5, 'medium', 'inner circle'),
-  ('Mini Game', 'Play a 1-min game with someone', 10, 'hard', 'outer circle');
+  ('Weather Chat', 'Comment on the weather to a stranger', 2, 'easy', 'strangers'),
+  ('Weekend Plans', 'Ask someone about their weekend plans', 2, 'easy', 'outer circle'),
+  ('Compliment Outfit', 'Compliment something someone is wearing', 2, 'easy', 'strangers'),
+  ('Coffee Preference', 'Ask if they prefer coffee or tea', 5, 'medium', 'inner circle'),
+  ('Local Recommendation', 'Ask for a cafe or restaurant recommendation', 5, 'medium', 'strangers'),
+  ('Travel Dreams', 'Ask about a place they want to visit', 5, 'medium', 'outer circle'),
+  ('Recent Movie', 'Ask about the last movie they watched', 5, 'medium', 'inner circle'),
+  ('Music Genre', 'Ask what kind of music they like', 5, 'medium', 'outer circle'),
+  ('Favorite Season', 'Ask what their favorite season is and why', 5, 'medium', 'strangers'),
+  ('Dream Job', 'Ask what they would do if they could do anything', 10, 'hard', 'inner circle'),
+  ('Book Recommendation', 'Ask for a book recommendation', 10, 'hard', 'outer circle'),
+  ('Hidden Talent', 'Ask if they have any hidden talents', 10, 'hard', 'inner circle'),
+  ('Best Advice', 'Ask for the best advice they ever received', 10, 'hard', 'strangers'),
+  ('Life Highlight', 'Ask about a highlight from their past year', 10, 'hard', 'outer circle');
 
 -- -----------------------
 -- Seed users
@@ -71,4 +71,3 @@ JOIN LATERAL (
     ORDER BY random()
     LIMIT 4
 ) ch ON TRUE;
-

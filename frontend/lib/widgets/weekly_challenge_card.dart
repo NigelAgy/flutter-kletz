@@ -41,8 +41,9 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
   @override
   Widget build(BuildContext context) {
     int completedCount = widget.data.where((c) => c.isCompleted).length;
-    double progress =
-        widget.data.isEmpty ? 0 : completedCount / widget.data.length;
+    double progress = widget.data.isEmpty
+        ? 0
+        : completedCount / widget.data.length;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -139,7 +140,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                         item.title,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF1A1A2E),
                         ),
@@ -206,7 +207,13 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
-                      child: const Text('Mark as Done'),
+                      child: const Text(
+                        'Mark as Done',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   )
                 else

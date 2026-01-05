@@ -32,7 +32,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Give Compliment';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Compliment Outfit';
 
 -- Tuesday: 4 challenges
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -44,7 +44,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Morning Greeting';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Weather Chat';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -55,7 +55,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Share a Joke';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Coffee Preference';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -66,7 +66,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'High-Five';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Local Recommendation';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -77,7 +77,7 @@ SELECT
   c.points,
   3
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Check-In';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Weekend Plans';
 
 -- Wednesday: 1 challenge
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -89,7 +89,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Ask About Hobby';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Travel Dreams';
 
 -- Thursday: 3 challenges
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -101,7 +101,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Teach Something';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Recent Movie';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -112,7 +112,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Dance Challenge';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Dream Job';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -123,7 +123,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Sing Together';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Book Recommendation';
 
 -- Friday: 2 challenges
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -135,7 +135,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Story Time';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Hidden Talent';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -146,7 +146,7 @@ SELECT
   c.points,
   3
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'New Greeting';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Music Genre';
 
 -- Saturday: 5 challenges (weekend warrior)
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
@@ -158,7 +158,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Random Question';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Favorite Season';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -169,7 +169,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'High-Five';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Local Recommendation';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -180,7 +180,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Share Memory';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Best Advice';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -191,7 +191,7 @@ SELECT
   c.points,
   5
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Mini Game';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Life Highlight';
 
 INSERT INTO history (user_id, challenge_id, type, completed_at, points, rating)
 SELECT 
@@ -214,7 +214,7 @@ SELECT
   c.points,
   4
 FROM "user" u, challenge c
-WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Morning Greeting';
+WHERE u.email = 'samyfarahat2003@gmail.com' AND c.title = 'Weather Chat';
 
 -- -----------------------
 -- Previous weeks history for 'sam' (for calendar view)
@@ -279,4 +279,3 @@ CROSS JOIN LATERAL (
   SELECT id, points FROM challenge ORDER BY random() LIMIT 10
 ) c
 WHERE u.email = 'samyfarahat2003@gmail.com';
-
