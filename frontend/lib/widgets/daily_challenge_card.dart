@@ -174,28 +174,28 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                   border: Border.all(
                     color: _glowController.isAnimating
                         ? Color.lerp(
-                            const Color(0xFF1976D2).withOpacity(0.15),
+                            const Color(0xFF1976D2).withValues(alpha: 0.15),
                             appColors.green,
                             _glowAnimation.value,
                           )!
                         : widget.isCompleted
-                            ? appColors.green.withOpacity(0.3)
-                            : const Color(0xFF1976D2).withOpacity(0.15),
+                            ? appColors.green.withValues(alpha: 0.3)
+                            : const Color(0xFF1976D2).withValues(alpha: 0.15),
                     width: _glowController.isAnimating ? 2.5 : 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: _glowController.isAnimating
-                          ? appColors.green.withOpacity(0.3 * _glowAnimation.value)
+                          ? appColors.green.withValues(alpha: 0.3 * _glowAnimation.value)
                           : widget.isCompleted
-                              ? appColors.green.withOpacity(0.15)
-                              : const Color(0xFF1976D2).withOpacity(0.08),
+                              ? appColors.green.withValues(alpha: 0.15)
+                              : const Color(0xFF1976D2).withValues(alpha: 0.08),
                       blurRadius: _glowController.isAnimating ? 30 : 20,
                       spreadRadius: _glowController.isAnimating ? 5 * _glowAnimation.value : 0,
                       offset: const Offset(0, 8),
                     ),
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -213,7 +213,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: widget.isCompleted
-                                  ? appColors.green.withOpacity(0.1)
+                                  ? appColors.green.withValues(alpha: 0.1)
                                   : const Color(0xFFE8F0FE),
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -297,10 +297,10 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               decoration: BoxDecoration(
-                                color: appColors.green.withOpacity(0.1),
+                                color: appColors.green.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
@@ -394,7 +394,7 @@ class _ConfettiPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var particle in _particles) {
       final paint = Paint()
-        ..color = particle.color.withOpacity((1 - progress) * 0.9)
+        ..color = particle.color.withValues(alpha: (1 - progress) * 0.9)
         ..style = PaintingStyle.fill;
 
       final x = size.width * particle.startX +

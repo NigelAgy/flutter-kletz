@@ -76,7 +76,7 @@ class EmailEntryScreen extends StatelessWidget {
                         letterSpacing: 3,
                         shadows: [
                           Shadow(
-                            color: Colors.black.withOpacity(0.4),
+                            color: Colors.black.withValues(alpha: 0.4),
                             offset: const Offset(0, 4),
                             blurRadius: 16,
                           ),
@@ -102,7 +102,7 @@ class EmailEntryScreen extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         offset: const Offset(0, -8),
                         blurRadius: 32,
                       ),
@@ -117,10 +117,10 @@ class EmailEntryScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Center(
+                          Center(
                             child: Text(
                               S.of(context).welcome,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w700,
                                 color: Color(0xFF1A1A2E),
@@ -156,7 +156,7 @@ class EmailEntryScreen extends StatelessWidget {
                                 BoxShadow(
                                   color: const Color(
                                     0xFF4A3F6B,
-                                  ).withOpacity(0.1),
+                                  ).withValues(alpha: 0.1),
                                   offset: const Offset(0, 6),
                                   blurRadius: 20,
                                 ),
@@ -185,7 +185,7 @@ class EmailEntryScreen extends StatelessWidget {
                                     Icons.mail_outline_rounded,
                                     color: const Color(
                                       0xFF4A3F6B,
-                                    ).withOpacity(0.6),
+                                    ).withValues(alpha: 0.6),
                                     size: 22,
                                   ),
                                 ),

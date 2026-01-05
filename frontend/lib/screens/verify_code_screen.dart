@@ -103,7 +103,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4A3F6B).withOpacity(0.08),
+            color: const Color(0xFF4A3F6B).withValues(alpha: 0.08),
             offset: const Offset(0, 4),
             blurRadius: 12,
           ),
@@ -121,7 +121,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4A3F6B).withOpacity(0.15),
+            color: const Color(0xFF4A3F6B).withValues(alpha: 0.15),
             offset: const Offset(0, 4),
             blurRadius: 16,
           ),
@@ -173,7 +173,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                         letterSpacing: 3,
                         shadows: [
                           Shadow(
-                            color: Colors.black.withOpacity(0.4),
+                            color: Colors.black.withValues(alpha: 0.4),
                             offset: const Offset(0, 4),
                             blurRadius: 16,
                           ),
@@ -201,7 +201,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         offset: const Offset(0, -8),
                         blurRadius: 32,
                       ),

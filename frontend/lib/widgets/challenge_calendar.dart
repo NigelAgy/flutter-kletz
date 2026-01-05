@@ -44,7 +44,7 @@ class _ChallengeCalendarState extends State<ChallengeCalendar> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -116,7 +116,7 @@ class _ChallengeCalendarState extends State<ChallengeCalendar> {
               return Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: isCompleted ? appColors.darkBlue : Colors.grey.withOpacity(0.2),
+                  color: isCompleted ? appColors.darkBlue : Colors.grey.withValues(alpha: 0.2),
                 ),
                 child: Center(
                   child: isCompleted

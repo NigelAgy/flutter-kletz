@@ -65,7 +65,7 @@ class RegisterScreen extends StatelessWidget {
                         letterSpacing: 3,
                         shadows: [
                           Shadow(
-                            color: Colors.black.withOpacity(0.4),
+                            color: Colors.black.withValues(alpha: 0.4),
                             offset: const Offset(0, 4),
                             blurRadius: 16,
                           ),
@@ -91,7 +91,7 @@ class RegisterScreen extends StatelessWidget {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         offset: const Offset(0, -8),
                         blurRadius: 32,
                       ),
@@ -146,7 +146,7 @@ class RegisterScreen extends StatelessWidget {
                               BoxShadow(
                                 color: const Color(
                                   0xFF4A3F6B,
-                                ).withOpacity(0.1),
+                                ).withValues(alpha: 0.1),
                                 offset: const Offset(0, 6),
                                 blurRadius: 20,
                               ),
@@ -174,7 +174,7 @@ class RegisterScreen extends StatelessWidget {
                                   Icons.person_outline_rounded,
                                   color: const Color(
                                     0xFF4A3F6B,
-                                  ).withOpacity(0.6),
+                                  ).withValues(alpha: 0.6),
                                   size: 22,
                                 ),
                               ),
@@ -228,7 +228,7 @@ class RegisterScreen extends StatelessWidget {
                               BoxShadow(
                                 color: const Color(
                                   0xFF4A3F6B,
-                                ).withOpacity(0.1),
+                                ).withValues(alpha: 0.1),
                                 offset: const Offset(0, 6),
                                 blurRadius: 20,
                               ),
@@ -262,7 +262,7 @@ class RegisterScreen extends StatelessWidget {
                                   Icons.calendar_month_outlined,
                                   color: const Color(
                                     0xFF4A3F6B,
-                                  ).withOpacity(0.6),
+                                  ).withValues(alpha: 0.6),
                                   size: 22,
                                 ),
                               ),

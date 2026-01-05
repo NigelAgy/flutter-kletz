@@ -118,7 +118,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF6366F1).withOpacity(0.4),
+                              color: const Color(0xFF6366F1).withValues(alpha: 0.4),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -209,7 +209,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         border: Border.all(color: borderColor, width: 4),
         boxShadow: [
           BoxShadow(
-            color: borderColor.withOpacity(0.4),
+            color: borderColor.withValues(alpha: 0.4),
             blurRadius: 16,
             spreadRadius: 2,
           ),

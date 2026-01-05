@@ -85,7 +85,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
           // Semi-transparent dark background
           Positioned.fill(
             child: Container(
-              color: Colors.black.withOpacity(0.85),
+              color: Colors.black.withValues(alpha: 0.85),
             ),
           ),
 
@@ -93,9 +93,6 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
           // Using a high-quality Trophy/Success animation
           Center(
             child: Lottie.network(
-              'https://lottie.host/93318282-3e28-4ce6-9469-808620868f0a/6Jk6Jk6Jk6.json', // Placeholder URL - replaced with a generic trophy/success one below
-              // Actually, I'll use a reliable public URL for a "Trophy" or "Success" animation.
-              // Example: https://assets10.lottiefiles.com/packages/lf20_touohxv0.json (Trophy)
               'https://assets10.lottiefiles.com/packages/lf20_touohxv0.json',
               width: 300,
               height: 300,
@@ -121,7 +118,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                 Colors.pink,
                 Colors.orange,
                 Colors.purple,
-                Colors.gold,
+                Colors.amber,
               ],
             ),
           ),
@@ -143,7 +140,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                 Colors.pink,
                 Colors.orange,
                 Colors.purple,
-                Colors.gold,
+                Colors.amber,
               ],
             ),
           ),
@@ -163,7 +160,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                     Text(
                       "CHALLENGE",
                       style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
+                        color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 4,

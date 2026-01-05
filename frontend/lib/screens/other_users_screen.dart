@@ -788,14 +788,14 @@ class _UserCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.handshake_outlined, size: 14),
-                        SizedBox(width: 4),
+                        const Icon(Icons.handshake_outlined, size: 14),
+                        const SizedBox(width: 4),
                         Text(
                           S.of(context).connect,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),

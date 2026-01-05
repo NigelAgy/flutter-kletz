@@ -162,30 +162,30 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                   border: Border.all(
                     color: _glowController.isAnimating
                         ? Color.lerp(
-                            const Color(0xFFFF9800).withOpacity(0.2),
+                            const Color(0xFFFF9800).withValues(alpha: 0.2),
                             appColors.green,
                             _glowAnimation.value,
                           )!
                         : allCompleted
-                            ? appColors.green.withOpacity(0.3)
-                            : const Color(0xFFFF9800).withOpacity(0.2),
+                            ? appColors.green.withValues(alpha: 0.3)
+                            : const Color(0xFFFF9800).withValues(alpha: 0.2),
                     width: _glowController.isAnimating ? 2.5 : 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: _glowController.isAnimating
                           ? appColors.green
-                              .withOpacity(0.3 * _glowAnimation.value)
+                              .withValues(alpha: 0.3 * _glowAnimation.value)
                           : allCompleted
-                              ? appColors.green.withOpacity(0.15)
-                              : const Color(0xFFFF9800).withOpacity(0.1),
+                              ? appColors.green.withValues(alpha: 0.15)
+                              : const Color(0xFFFF9800).withValues(alpha: 0.1),
                       blurRadius: _glowController.isAnimating ? 30 : 20,
                       spreadRadius:
                           _glowController.isAnimating ? 5 * _glowAnimation.value : 0,
                       offset: const Offset(0, 8),
                     ),
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 10,
                       offset: const Offset(0, 2),
                     ),
@@ -202,7 +202,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: allCompleted
-                                  ? appColors.green.withOpacity(0.1)
+                                  ? appColors.green.withValues(alpha: 0.1)
                                   : const Color(0xFFFFF4E5),
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -448,7 +448,7 @@ class _ConfettiPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (var particle in _particles) {
       final paint = Paint()
-        ..color = particle.color.withOpacity((1 - progress) * 0.9)
+        ..color = particle.color.withValues(alpha: (1 - progress) * 0.9)
         ..style = PaintingStyle.fill;
 
       final x = size.width * particle.startX +

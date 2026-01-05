@@ -57,12 +57,12 @@ class ExtraChallengeItem extends StatelessWidget {
           border: Border.all(
             color: item.isCompleted
                 ? Colors.grey[400]!
-                : difficultyColor.withOpacity(0.3),
+                : difficultyColor.withValues(alpha: 0.3),
             width: 1.5,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 4,
               offset: const Offset(0, 2),
             ),

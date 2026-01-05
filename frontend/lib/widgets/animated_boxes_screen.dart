@@ -25,8 +25,8 @@ class _AnimatedBoxesState extends State<AnimatedBoxes>
   final Offset leftStart = const Offset(-80, -60);
   final Offset rightStart = const Offset(80, 60);
   
-  final Color yellowStart = const Color(0xFFFFC145).withOpacity(0);
-  final Color  yellowEnd = const Color(0xFFFFC145).withOpacity(1);
+  final Color yellowStart = const Color(0xFFFFC145).withValues(alpha: 0);
+  final Color  yellowEnd = const Color(0xFFFFC145).withValues(alpha: 1);
 
   @override
   void initState() {

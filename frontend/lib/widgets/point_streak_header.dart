@@ -64,7 +64,7 @@ class PointsStreakHeader extends StatelessWidget {
                  Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.pinkAccent.withOpacity(0.3),
+                    color: Colors.pinkAccent.withValues(alpha: 0.3),
                   ),
                   padding: const EdgeInsets.all(4), // Outer ring thickness
                   child: CircleAvatar(

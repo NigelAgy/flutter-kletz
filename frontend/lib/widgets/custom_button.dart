@@ -27,7 +27,7 @@ class _CustomButtonState extends State<CustomButton> {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             spreadRadius: 1,
             blurRadius: 2,
             offset: Offset(0, 3),

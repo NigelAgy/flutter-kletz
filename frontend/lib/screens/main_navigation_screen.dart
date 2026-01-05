@@ -111,11 +111,11 @@ class MainNavigationScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border(
-            top: BorderSide(color: Colors.grey.withOpacity(0.1), width: 1),
+            top: BorderSide(color: Colors.grey.withValues(alpha: 0.1), width: 1),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
+              color: Colors.black.withValues(alpha: 0.03),
               blurRadius: 10,
               offset: const Offset(0, -5),
             ),
@@ -134,7 +134,7 @@ class MainNavigationScreen extends StatelessWidget {
                 elevation: 0,
                 backgroundColor: Colors.white,
                 selectedItemColor: appColors.darkBlue,
-                unselectedItemColor: Colors.grey.withOpacity(0.5),
+                unselectedItemColor: Colors.grey.withValues(alpha: 0.5),
                 showSelectedLabels: false,
                 showUnselectedLabels: false,
                 type: BottomNavigationBarType.fixed,
@@ -144,7 +144,7 @@ class MainNavigationScreen extends StatelessWidget {
                   BottomNavigationBarItem(
                     icon: _buildSafeSvgIcon(
                       'assets/icons/map_pin.svg',
-                      color: Colors.grey.withOpacity(0.5),
+                      color: Colors.grey.withValues(alpha: 0.5),
                     ),
                     activeIcon: Container(
                       padding: const EdgeInsets.symmetric(
@@ -152,7 +152,7 @@ class MainNavigationScreen extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: appColors.darkBlue.withOpacity(0.1),
+                        color: appColors.darkBlue.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: _buildSafeSvgIcon(
@@ -165,7 +165,7 @@ class MainNavigationScreen extends StatelessWidget {
                   BottomNavigationBarItem(
                     icon: _buildSafeSvgIcon(
                       'assets/icons/puzzle_piece.svg',
-                      color: Colors.grey.withOpacity(0.5),
+                      color: Colors.grey.withValues(alpha: 0.5),
                     ),
                     activeIcon: Container(
                       padding: const EdgeInsets.symmetric(
@@ -173,7 +173,7 @@ class MainNavigationScreen extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: appColors.darkBlue.withOpacity(0.1),
+                        color: appColors.darkBlue.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: _buildSafeSvgIcon(
@@ -186,7 +186,7 @@ class MainNavigationScreen extends StatelessWidget {
                   BottomNavigationBarItem(
                     icon: _buildSafeSvgIcon(
                       'assets/icons/profile.svg',
-                      color: Colors.grey.withOpacity(0.5),
+                      color: Colors.grey.withValues(alpha: 0.5),
                     ),
                     activeIcon: Container(
                       padding: const EdgeInsets.symmetric(
@@ -194,7 +194,7 @@ class MainNavigationScreen extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: appColors.darkBlue.withOpacity(0.1),
+                        color: appColors.darkBlue.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: _buildSafeSvgIcon(
