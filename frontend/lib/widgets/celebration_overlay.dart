@@ -5,8 +5,9 @@ import 'package:lottie/lottie.dart';
 
 class CelebrationOverlay extends StatefulWidget {
   final VoidCallback onFinished;
+  final int? points;
 
-  const CelebrationOverlay({super.key, required this.onFinished});
+  const CelebrationOverlay({super.key, required this.onFinished, this.points});
 
   @override
   State<CelebrationOverlay> createState() => _CelebrationOverlayState();
@@ -190,6 +191,28 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                         ),
                       ),
                     ),
+                    if (widget.points != null) ...[
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 24, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        ),
+                        child: Text(
+                          "+${widget.points} PTS",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

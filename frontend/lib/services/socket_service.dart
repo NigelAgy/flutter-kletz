@@ -17,7 +17,7 @@ class SocketService {
   Function(dynamic)? onConnectionResponse;
   Function(dynamic)? onStartVerification;
   Function(dynamic)? onReceivePhoto;
-  Function()? onChallengeFinished;
+  Function(dynamic)? onChallengeFinished;
   // NEW: Cancel request callback (when requester cancels their pending request)
   Function(dynamic)? onRequestCancelled;
   // NEW: Partner left callback (when partner leaves challenge/camera screen)
@@ -74,7 +74,7 @@ class SocketService {
     _socket!.on('connection_response', (data) => onConnectionResponse?.call(data));
     _socket!.on('start_verification', (data) => onStartVerification?.call(data));
     _socket!.on('receive_photo', (data) => onReceivePhoto?.call(data));
-    _socket!.on('challenge_finished', (_) => onChallengeFinished?.call());
+    _socket!.on('challenge_finished', (data) => onChallengeFinished?.call(data));
     // NEW: Listen for request cancelled (when the other user cancels their connection request)
     _socket!.on('request_cancelled', (data) => onRequestCancelled?.call(data));
     // NEW: Listen for partner left (when partner leaves challenge/camera screen)
@@ -86,6 +86,12 @@ class SocketService {
   void joinMap(String id, String name, double lat, double lng) {
     if (!_initialized) init();
     _socket!.emit('join_map', {'id': id, 'name': name, 'lat': lat, 'lng': lng});
+  }
+
+  // NEW: Leave map (stop sharing location)
+  void leaveMap() {
+    if (!_initialized || _socket == null) return;
+    _socket!.emit('leave_map'); 
   }
 
   void updateLocation(double lat, double lng) {

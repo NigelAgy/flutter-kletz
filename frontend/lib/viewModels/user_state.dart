@@ -66,6 +66,7 @@ class UserState extends ChangeNotifier {
       _positionStreamSubscription = null;
       _isDiscoverable = false;
       notifyListeners();
+      await sendLocationToApi();
     } else {
       // Start sharing
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -82,7 +83,7 @@ class UserState extends ChangeNotifier {
       _positionStreamSubscription = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.high,
-          distanceFilter: 10,
+          distanceFilter: 0,
         ),
       ).listen((Position position) {
         setLocation(position.latitude, position.longitude);
@@ -91,10 +92,10 @@ class UserState extends ChangeNotifier {
         // Optionally: send to API
         // LocationService().updateLocation(...);
       });
-      print("hier print ik lat long om te zien");
-      print('${_lat}, ${_lon}');
+      
       _isDiscoverable = true;
       notifyListeners();
+      await sendLocationToApi();
     }
   }
 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../widgets/custom_buttons.dart';
 import '../services/socket_service.dart';
 import '../widgets/celebration_overlay.dart';
+import 'package:provider/provider.dart';
+import '../viewModels/user_state.dart';
 
 class ChallengeScreen extends StatefulWidget {
   final String myPhotoUrl;
@@ -25,12 +27,26 @@ class ChallengeScreen extends StatefulWidget {
 class _ChallengeScreenState extends State<ChallengeScreen> {
   final SocketService _socketService = SocketService();
   bool _showCelebration = false;
+  int? _earnedPoints;
 
   @override
   void initState() {
     super.initState();
-    _socketService.onChallengeFinished = () {
+    _socketService.onChallengeFinished = (data) {
       if (mounted) {
+        // Extract points if available
+        int? points;
+        if (data != null && data['points'] != null) {
+          points = int.tryParse(data['points'].toString());
+        }
+        
+        setState(() {
+          _earnedPoints = points;
+        });
+        
+        // Refresh global user state (so points update in profile)
+        Provider.of<UserState>(context, listen: false).refreshUser();
+
         _startCelebration();
       }
     };
@@ -194,7 +210,11 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               ),
             ),
           ),
-          if (_showCelebration) CelebrationOverlay(onFinished: _exitChallenge),
+          if (_showCelebration) 
+            CelebrationOverlay(
+              onFinished: _exitChallenge,
+              points: _earnedPoints,
+            ),
         ],
       ),
     );

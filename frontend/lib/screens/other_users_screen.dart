@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
@@ -18,7 +19,6 @@ class OtherUsersScreen extends StatefulWidget {
 
 class _OtherUsersScreenState extends State<OtherUsersScreen>
     with TickerProviderStateMixin {
-  final SocketService _socketService = SocketService();
   List<MapUser> _onlineUsers = [];
   bool _isWaiting = false;
   String? _pendingConnectionUserId;
@@ -28,6 +28,13 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   late AnimationController _floatController;
   late Animation<double> _pulseAnimation;
   late Animation<double> _floatAnimation;
+
+  final SocketService _socketService = SocketService();
+  bool _joinedMap = false;
+  Timer? _locationTimer;
+  // Track last known location to avoid redundant updates
+  double? _lastLat;
+  double? _lastLon;
 
   @override
   void initState() {
@@ -53,12 +60,28 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
 
+    // Start location update timer
+    _locationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      _broadcastLocation();
+    });
+
+    // Initialize socket listeners immediately
+    // use addPostFrameCallback to safely access context for UserState
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initSocket();
+      _initSocketListeners();
     });
   }
 
-  void _initSocket() {
+  void _broadcastLocation() {
+    if (!mounted) return;
+    final userState = Provider.of<UserState>(context, listen: false);
+    
+    if (userState.isSharingLocation && _joinedMap && userState.lat != null && userState.lon != null) {
+      _socketService.updateLocation(userState.lat!, userState.lon!);
+    }
+  }
+
+  void _initSocketListeners() {
     final userState = Provider.of<UserState>(context, listen: false);
     if (userState.user == null) return;
 
@@ -133,12 +156,18 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
     };
 
     _socketService.onStartVerification = (data) {
+      if (_isWaiting) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+      
       final roomId = data['roomId'] as String;
       final challenge = data['challenge'] as Map<String, dynamic>?;
+      
       setState(() {
         _isWaiting = false;
         _pendingConnectionUserId = null;
       });
+      
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -147,14 +176,42 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
         ),
       );
     };
+    
+    // First attempt to join if location is already present
+    _updateSocketState(userState);
+  }
 
-    if (userState.lat != null && userState.lon != null) {
-      _socketService.joinMap(
-        userState.user!.id,
-        userState.user!.username,
-        userState.lat!,
-        userState.lon!,
-      );
+  void _updateSocketState(UserState userState) {
+    if (userState.user == null) return;
+    
+    // Handle Joining / Leaving Map based on toggle
+    if (!userState.isSharingLocation) {
+      if (_joinedMap) {
+        _socketService.leaveMap();
+        _joinedMap = false;
+        _lastLat = null;
+        _lastLon = null;
+      }
+      return;
+    }
+
+    final lat = userState.lat;
+    final lon = userState.lon;
+
+    if (lat != null && lon != null) {
+      // If we should be on the map but aren't yet, join
+      if (!_joinedMap) {
+        _socketService.joinMap(
+          userState.user!.id,
+          userState.user!.username,
+          lat,
+          lon,
+        );
+        _joinedMap = true;
+        _lastLat = lat;
+        _lastLon = lon;
+      }
+      // Note: Updates are now handled by _locationTimer
     }
   }
 
@@ -261,6 +318,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
 
   @override
   void dispose() {
+    _locationTimer?.cancel();
     _pulseController.dispose();
     _floatController.dispose();
     _socketService.clearListeners();
@@ -270,6 +328,14 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   @override
   Widget build(BuildContext context) {
     final userState = context.watch<UserState>();
+
+    // Check for location updates whenever the widget rebuilds (due to UserState changes)
+    if (mounted) {
+       // Using addPostFrameCallback to avoid side-effects during build
+       WidgetsBinding.instance.addPostFrameCallback((_) {
+          _updateSocketState(userState);
+       });
+    }
 
     return Scaffold(
       body: Stack(
