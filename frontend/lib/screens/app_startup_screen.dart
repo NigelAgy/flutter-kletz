@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:frontend/screens/enter_email_screen.dart';
 import 'package:frontend/screens/main_navigation_screen.dart';
@@ -8,7 +7,6 @@ import 'package:frontend/services/token_storage.dart';
 import 'package:frontend/services/auth_service.dart';
 import 'package:frontend/viewModels/user_state.dart';
 import 'package:frontend/models/user.dart';
-import 'package:frontend/config/app_config.dart';
 
 class StartUpScreen extends StatefulWidget {
   const StartUpScreen({super.key});
@@ -99,131 +97,56 @@ class _StartUpScreenState extends State<StartUpScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final backendUrl = AppConfig.baseUrl;
-    final backendSource = AppConfig.source ?? 'unknown';
-
     return Scaffold(
-      body: Stack(
-        children: [
-          Center(
-            child: Container(
-              color: const Color(0xFFE4D9FF),
-              width: double.infinity,
-              height: double.infinity,
-              child: Center(
-                child: _isLoading
-                    ? const AnimatedBoxes()
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const AnimatedBoxes(),
-                          const SizedBox(height: 32),
-                          Text(
-                            _errorMessage ?? "Error",
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.red,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          ElevatedButton(
-                            onPressed: _checkTokenAndNavigate,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepPurple,
-                              foregroundColor: Colors.white,
-                            ),
-                            child: const Text("Retry"),
-                          ),
-                          const SizedBox(height: 12),
-                          TextButton(
-                            onPressed: () async {
-                              await TokenStorage.clearTokens();
-                              if (!context.mounted) return;
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => EmailEntryScreen(),
-                                ),
-                              );
-                            },
-                            child: const Text("Log Out"),
-                          ),
-                        ],
-                      ),
-              ),
-            ),
-          ),
-          // Debug banner showing backend URL
-          if (kDebugMode)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: SafeArea(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.9),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+      body: Center(
+        child: Container(
+          color: const Color(0xFFE4D9FF),
+          width: double.infinity,
+          height: double.infinity,
+          child: Center(
+            child: _isLoading
+                ? const AnimatedBoxes()
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.info_outline,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'Backend URL:',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
+                      const AnimatedBoxes(),
+                      const SizedBox(height: 32),
                       Text(
-                        backendUrl,
+                        _errorMessage ?? "Error",
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontFamily: 'monospace',
+                          color: Colors.red,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                         ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
-                      Text(
-                        'Source: $backendSource',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 10,
-                          fontStyle: FontStyle.italic,
+                      const SizedBox(height: 24),
+                      ElevatedButton(
+                        onPressed: _checkTokenAndNavigate,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.deepPurple,
+                          foregroundColor: Colors.white,
                         ),
+                        child: const Text("Retry"),
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () async {
+                          await TokenStorage.clearTokens();
+                          if (!context.mounted) return;
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => EmailEntryScreen(),
+                            ),
+                          );
+                        },
+                        child: const Text("Log Out"),
                       ),
                     ],
                   ),
-                ),
-              ),
-            ),
-        ],
+          ),
+        ),
       ),
     );
   }
