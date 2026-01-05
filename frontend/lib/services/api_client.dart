@@ -60,7 +60,7 @@ class ApiClient {
 
           // Prevent refresh loop
           if (statusCode == 401 &&
-              error.requestOptions.path != 'auth/refresh') {
+              !error.requestOptions.path.contains('auth/refresh')) {
             print('🔄 401 received, attempting token refresh...');
 
             // If a refresh is already in progress, wait for it
@@ -123,27 +123,32 @@ class ApiClient {
   /// Refresh token logic
   Future<bool> _refreshToken() async {
     final refreshToken = await TokenStorage.getRefreshToken();
-    if (refreshToken == null || refreshToken.isEmpty) return false;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      print('🔄 No refresh token available');
+      return false;
+    }
 
     try {
+      print('🔄 Attempting token refresh...');
       final dio = Dio(BaseOptions(baseUrl: BASE_URL));
       final response = await dio.post(
-        'auth/refresh',
+        '/auth/refresh',
         data: {'token': refreshToken},
       );
-      print('🔄 Refreshing token with refreshToken: $refreshToken');
 
       final newAccess = response.data['accessToken'];
       final newRefresh = response.data['refreshToken'];
 
       if (newAccess != null && newRefresh != null) {
         await TokenStorage.saveTokens(newAccess, newRefresh);
-        print('✅ Token refreshed: newAccess=$newAccess newRefresh=$newRefresh');
+        print('✅ Token refreshed successfully');
         return true;
       }
 
+      print('❌ Token refresh response missing tokens');
       return false;
-    } catch (_) {
+    } catch (e) {
+      print('❌ Token refresh failed: $e');
       return false;
     }
   }

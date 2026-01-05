@@ -148,7 +148,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
 
           // Challenge Carousel
           SizedBox(
-            height: 120, // Height for title and description
+            height: 160, // Height for title, description, and completion status
             child: PageView.builder(
               controller: _pageController,
               itemCount: widget.data.length,
@@ -173,6 +173,22 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                         ),
                       ),
                       const SizedBox(height: 8),
+                      // Description/subtitle for weekly challenge
+                      if (item.description.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Text(
+                            item.description,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
                       if (item.isCompleted)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),

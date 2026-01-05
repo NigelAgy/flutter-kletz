@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:frontend/screens/app_startup_screen.dart';
+import 'package:frontend/screens/enter_email_screen.dart';
+import 'package:frontend/services/api_client.dart';
+import 'package:frontend/services/token_storage.dart';
 import 'package:frontend/viewModels/auth_state.dart';
 import 'package:frontend/viewModels/general_state.dart';
 import 'package:frontend/viewModels/user_state.dart';
@@ -82,14 +85,41 @@ void main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Set up the global unauthorized callback
+    // This will be called when token refresh fails
+    ApiClient().onUnauthorized = _handleUnauthorized;
+  }
+
+  Future<void> _handleUnauthorized() async {
+    print('🚪 Session expired - logging out user');
+    // Clear stored tokens
+    await TokenStorage.clearTokens();
+    // Navigate to login screen
+    _navigatorKey.currentState?.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => EmailEntryScreen()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<GeneralState>(
       builder: (context, state, child) {
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: 'Social Impact',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
@@ -152,3 +182,4 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
