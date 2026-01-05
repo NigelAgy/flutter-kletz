@@ -35,16 +35,13 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         print('No cameras available');
         return;
       }
-      
+
       final firstCamera = cameras.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.front,
         orElse: () => cameras.first,
       );
 
-      _controller = CameraController(
-        firstCamera,
-        ResolutionPreset.medium,
-      );
+      _controller = CameraController(firstCamera, ResolutionPreset.medium);
 
       _initializeControllerFuture = _controller!.initialize();
       if (mounted) setState(() {});
@@ -89,7 +86,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
       print('❌ Camera controller not initialized');
       return;
     }
-    
+
     try {
       await _initializeControllerFuture;
       print('📷 Taking picture...');
@@ -102,17 +99,20 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
 
       final apiClient = ApiClient();
       print('📤 Uploading to: upload/temp');
-      final response = await apiClient.uploadFile('upload/temp', File(image.path));
+      final response = await apiClient.uploadFile(
+        '/upload/temp',
+        File(image.path),
+      );
       print('📤 Upload response: ${response.statusCode} - ${response.data}');
-      
+
       if (response.statusCode == 200) {
         final relativeUrl = response.data['url'];
-        
+
         // Construct full URL
         final baseUrl = apiClient.dio.options.baseUrl.replaceAll('/api', '');
         final fullUrl = "$baseUrl$relativeUrl";
         print('🔗 Full photo URL: $fullUrl');
-        
+
         setState(() {
           _myPhotoUrl = fullUrl;
           _isUploading = false;
@@ -121,7 +121,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         // Send to socket
         print('📡 Sending photo to room ${widget.roomId}');
         _socketService.sendPhoto(widget.roomId, fullUrl);
-        
+
         // Check if we can navigate (other photo may have arrived first)
         _checkAndNavigate();
       } else {
@@ -138,9 +138,9 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
       print('Stack trace: $stackTrace');
       setState(() => _isUploading = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
   }
@@ -177,16 +177,20 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
               future: _initializeControllerFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.done) {
-                  if (_controller == null || !_controller!.value.isInitialized) {
+                  if (_controller == null ||
+                      !_controller!.value.isInitialized) {
                     return const Center(
-                      child: Text('Camera not available', style: TextStyle(color: Colors.white)),
+                      child: Text(
+                        'Camera not available',
+                        style: TextStyle(color: Colors.white),
+                      ),
                     );
                   }
                   return Stack(
                     children: [
                       // Camera Preview
                       SizedBox.expand(child: CameraPreview(_controller!)),
-                      
+
                       // Overlay Text
                       Positioned(
                         top: 60,
@@ -211,7 +215,11 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
                         top: 40,
                         left: 16,
                         child: IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white, size: 30),
+                          icon: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 30,
+                          ),
                           onPressed: _leaveSession, // Notify partner and leave
                         ),
                       ),
@@ -224,7 +232,9 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
                         child: Column(
                           children: [
                             if (_isUploading)
-                              const CircularProgressIndicator(color: Colors.white)
+                              const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
                             else if (_myPhotoUrl == null)
                               GestureDetector(
                                 onTap: _takePicture,
@@ -233,15 +243,25 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
                                   height: 80,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.white, width: 4),
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 4,
+                                    ),
                                     color: Colors.white24,
                                   ),
-                                  child: const Icon(Icons.camera_alt, color: Colors.white, size: 40),
+                                  child: const Icon(
+                                    Icons.camera_alt,
+                                    color: Colors.white,
+                                    size: 40,
+                                  ),
                                 ),
                               )
                             else
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 10,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.black54,
                                   borderRadius: BorderRadius.circular(20),
@@ -258,7 +278,10 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
                   );
                 } else if (snapshot.hasError) {
                   return Center(
-                    child: Text('Error: ${snapshot.error}', style: const TextStyle(color: Colors.white)),
+                    child: Text(
+                      'Error: ${snapshot.error}',
+                      style: const TextStyle(color: Colors.white),
+                    ),
                   );
                 } else {
                   return const Center(child: CircularProgressIndicator());

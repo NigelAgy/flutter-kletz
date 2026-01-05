@@ -12,4 +12,5 @@ export const ENV = {
   EMAIL_USER: process.env.EMAIL_USER,
   EMAIL_PASS: process.env.EMAIL_PASS,
   SMTP_SECURE_PORT: Number(process.env.SMTP_SECURE_PORT || 465),
+  BASE_URL: process.env.BASE_URL || 'http://localhost:4500',
 };

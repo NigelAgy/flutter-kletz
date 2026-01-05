@@ -1,4 +1,6 @@
 import { Server, Socket } from 'socket.io';
+import prisma from '../prisma';
+import { ENV } from '../config/env';
 
 interface User {
   id: string;
@@ -6,6 +8,7 @@ interface User {
   name: string;
   coords: { lat: number; lng: number };
   status: 'idle' | 'busy';
+  photoUrl?: string;
 }
 
 export class SocketService {
@@ -27,7 +30,36 @@ export class SocketService {
       // 1. Join Map
       socket.on(
         'join_map',
-        (data: { id: string; name: string; lat: number; lng: number }) => {
+        async (data: {
+          id: string;
+          name: string;
+          lat: number;
+          lng: number;
+        }) => {
+          // Fetch user profile image from database
+          let photoUrl: string | undefined;
+          try {
+            const user = await prisma.user.findUnique({
+              where: { id: data.id },
+              select: { object_link_profile: true },
+            });
+            if (user?.object_link_profile) {
+              // If it's already a full URL, use it; otherwise construct it
+              if (user.object_link_profile.startsWith('http')) {
+                photoUrl = user.object_link_profile;
+              } else {
+                // Construct full URL from relative path
+                const baseUrl = ENV.BASE_URL || 'http://localhost:3000';
+                photoUrl = `${baseUrl}${user.object_link_profile}`;
+              }
+            }
+          } catch (error) {
+            console.error(
+              `Error fetching profile image for user ${data.id}:`,
+              error
+            );
+          }
+
           // Check if user already exists (reconnection case) - prevents duplicates
           const existingUser = this.users.get(data.id);
           if (existingUser) {
@@ -49,6 +81,9 @@ export class SocketService {
             existingUser.coords = { lat: data.lat, lng: data.lng };
             existingUser.name = data.name;
             existingUser.status = 'idle'; // Reset status on reconnection
+            if (photoUrl !== undefined) {
+              existingUser.photoUrl = photoUrl; // Update photo URL
+            }
             this.socketToUser.set(socket.id, data.id);
             console.log(
               `User ${data.id} reconnected with new socket ${socket.id}`
@@ -62,6 +97,9 @@ export class SocketService {
               coords: { lat: data.lat, lng: data.lng },
               status: 'idle',
             };
+            if (photoUrl !== undefined) {
+              user.photoUrl = photoUrl;
+            }
             this.users.set(data.id, user);
             this.socketToUser.set(socket.id, data.id);
 

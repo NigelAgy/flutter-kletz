@@ -6,8 +6,14 @@ class MapUser {
   final String id;
   final String name;
   final LatLng position;
+  final String? photoUrl;
 
-  MapUser({required this.id, required this.name, required this.position});
+  MapUser({
+    required this.id,
+    required this.name,
+    required this.position,
+    this.photoUrl,
+  });
 }
 
 class MapScreen extends StatelessWidget {
@@ -21,6 +27,46 @@ class MapScreen extends StatelessWidget {
     required this.otherUsers,
     required this.onUserTap,
   });
+
+  Widget _buildUserAvatar(String? photoUrl, String name, double radius) {
+    if (photoUrl != null && photoUrl.isNotEmpty) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: Colors.white,
+        child: ClipOval(
+          child: Image.network(
+            photoUrl,
+            width: radius * 2,
+            height: radius * 2,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return _buildFallbackAvatar(name, radius);
+            },
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return _buildFallbackAvatar(name, radius);
+            },
+          ),
+        ),
+      );
+    }
+    return _buildFallbackAvatar(name, radius);
+  }
+
+  Widget _buildFallbackAvatar(String name, double radius) {
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: Colors.white,
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : '?',
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF2F793A),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,18 +173,7 @@ class MapScreen extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              child: CircleAvatar(
-                                radius: 18,
-                                backgroundColor: Colors.white,
-                                child: Text(
-                                  user.name.isNotEmpty ? user.name[0].toUpperCase() : '?',
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2F793A),
-                                  ),
-                                ),
-                              ),
+                              child: _buildUserAvatar(user.photoUrl, user.name, 18),
                             ),
                             const SizedBox(height: 4),
                             // Name label with pill design

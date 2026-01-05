@@ -143,7 +143,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   : ChallengeCalendar(history: history),
             ),
             
-            const SizedBox(height: 120), // Bottom padding for floating nav
+            const SizedBox(height: 50), // Bottom padding
           ],
         ),
       ),

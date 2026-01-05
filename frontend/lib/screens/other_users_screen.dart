@@ -21,7 +21,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   List<MapUser> _onlineUsers = [];
   bool _isWaiting = false;
   String? _pendingConnectionUserId;
-  
+
   // Animation controllers
   late AnimationController _pulseController;
   late AnimationController _floatController;
@@ -31,27 +31,27 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   @override
   void initState() {
     super.initState();
-    
+
     // Pulse animation for online indicators
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),
     )..repeat(reverse: true);
-    
+
     _pulseAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
-    
+
     // Float animation for empty state
     _floatController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
     )..repeat(reverse: true);
-    
+
     _floatAnimation = Tween<double>(begin: -8, end: 8).animate(
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initSocket();
     });
@@ -90,8 +90,11 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
           _onlineUsers[index] = MapUser(
             id: oldUser.id,
             name: oldUser.name,
-            position: LatLng(data['coords']['lat'].toDouble(),
-                data['coords']['lng'].toDouble()),
+            position: LatLng(
+              data['coords']['lat'].toDouble(),
+              data['coords']['lng'].toDouble(),
+            ),
+            photoUrl: oldUser.photoUrl,
           );
         }
       });
@@ -189,6 +192,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
         (data['coords']['lat'] as num).toDouble(),
         (data['coords']['lng'] as num).toDouble(),
       ),
+      photoUrl: data['photoUrl'],
     );
   }
 
@@ -304,7 +308,10 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               children: [
                 // Online status indicator
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(20),
@@ -330,7 +337,9 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                               color: appColors.blue,
                               boxShadow: [
                                 BoxShadow(
-                                  color: appColors.blue.withValues(alpha: 0.5 * _pulseAnimation.value),
+                                  color: appColors.blue.withValues(
+                                    alpha: 0.5 * _pulseAnimation.value,
+                                  ),
                                   blurRadius: 6,
                                   spreadRadius: 2 * _pulseAnimation.value,
                                 ),
@@ -390,7 +399,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
 
           // Location Toggle Overlay (Bottom Center)
           Positioned(
-            bottom: 120,
+            bottom: MediaQuery.of(context).padding.bottom + 16,
             left: 16,
             right: 16,
             child: ClipRRect(
@@ -398,7 +407,10 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
@@ -487,7 +499,9 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                             boxShadow: userState.isSharingLocation
                                 ? [
                                     BoxShadow(
-                                      color: appColors.blue.withValues(alpha: 0.3),
+                                      color: appColors.blue.withValues(
+                                        alpha: 0.3,
+                                      ),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -580,10 +594,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               const SizedBox(height: 4),
               Text(
                 'Waiting for others to join...',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ],
           ),
@@ -620,6 +631,46 @@ class _UserCard extends StatelessWidget {
     required this.onConnect,
     required this.pulseAnimation,
   });
+
+  Widget _buildAvatar(String? photoUrl, String name, double radius) {
+    if (photoUrl != null && photoUrl.isNotEmpty) {
+      return CircleAvatar(
+        radius: radius,
+        backgroundColor: Colors.white,
+        child: ClipOval(
+          child: Image.network(
+            photoUrl,
+            width: radius * 2,
+            height: radius * 2,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return _buildFallbackAvatar(name, radius);
+            },
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return _buildFallbackAvatar(name, radius);
+            },
+          ),
+        ),
+      );
+    }
+    return _buildFallbackAvatar(name, radius);
+  }
+
+  Widget _buildFallbackAvatar(String name, double radius) {
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: appColors.blue.withValues(alpha: 0.1),
+      child: Text(
+        name.isNotEmpty ? name[0].toUpperCase() : '?',
+        style: TextStyle(
+          fontSize: radius * 0.85,
+          fontWeight: FontWeight.bold,
+          color: appColors.blue,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -673,20 +724,7 @@ class _UserCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      child: CircleAvatar(
-                        radius: 26,
-                        backgroundColor: Colors.white,
-                        child: Text(
-                          user.name.isNotEmpty
-                              ? user.name[0].toUpperCase()
-                              : '?',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: appColors.blue,
-                          ),
-                        ),
-                      ),
+                      child: _buildAvatar(user.photoUrl, user.name, 26),
                     ),
                     // Online indicator with pulse
                     Positioned(
@@ -704,7 +742,9 @@ class _UserCard extends StatelessWidget {
                               border: Border.all(color: Colors.white, width: 2),
                               boxShadow: [
                                 BoxShadow(
-                                  color: appColors.blue.withValues(alpha: 0.4 * pulseAnimation.value),
+                                  color: appColors.blue.withValues(
+                                    alpha: 0.4 * pulseAnimation.value,
+                                  ),
                                   blurRadius: 6,
                                   spreadRadius: 2 * pulseAnimation.value,
                                 ),
@@ -768,15 +808,58 @@ class _UserCard extends StatelessWidget {
   }
 }
 
+// Helper widget for waiting dialog avatar
+class _WaitingDialogAvatar extends StatelessWidget {
+  final String userName;
+
+  const _WaitingDialogAvatar({required this.userName});
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      radius: 28,
+      backgroundColor: appColors.blue.withValues(alpha: 0.1),
+      child: Text(
+        userName.isNotEmpty ? userName[0].toUpperCase() : '?',
+        style: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.bold,
+          color: appColors.blue,
+        ),
+      ),
+    );
+  }
+}
+
+// Helper widget for connection request avatar
+class _ConnectionRequestAvatar extends StatelessWidget {
+  final String userName;
+
+  const _ConnectionRequestAvatar({required this.userName});
+
+  @override
+  Widget build(BuildContext context) {
+    return CircleAvatar(
+      radius: 44,
+      backgroundColor: Colors.white,
+      child: Text(
+        userName.isNotEmpty ? userName[0].toUpperCase() : '?',
+        style: TextStyle(
+          fontSize: 36,
+          fontWeight: FontWeight.bold,
+          color: appColors.blue,
+        ),
+      ),
+    );
+  }
+}
+
 // Styled Waiting Dialog
 class _WaitingDialog extends StatefulWidget {
   final String userName;
   final VoidCallback onCancel;
 
-  const _WaitingDialog({
-    required this.userName,
-    required this.onCancel,
-  });
+  const _WaitingDialog({required this.userName, required this.onCancel});
 
   @override
   State<_WaitingDialog> createState() => _WaitingDialogState();
@@ -851,20 +934,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
                   },
                 ),
                 // Avatar in center
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: appColors.blue.withValues(alpha: 0.1),
-                  child: Text(
-                    widget.userName.isNotEmpty
-                        ? widget.userName[0].toUpperCase()
-                        : '?',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: appColors.blue,
-                    ),
-                  ),
-                ),
+                _WaitingDialogAvatar(userName: widget.userName),
               ],
             ),
             const SizedBox(height: 24),
@@ -880,10 +950,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
             const SizedBox(height: 8),
             Text(
               'Waiting for response...',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 28),
             SizedBox(
@@ -900,10 +967,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
                 ),
                 child: const Text(
                   'Cancel',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -1012,18 +1076,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
                   ],
                 ),
               ),
-              child: CircleAvatar(
-                radius: 44,
-                backgroundColor: Colors.white,
-                child: Text(
-                  userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    color: appColors.blue,
-                  ),
-                ),
-              ),
+              child: _ConnectionRequestAvatar(userName: userName),
             ),
             const SizedBox(height: 20),
             Text(
@@ -1037,10 +1090,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'wants to connect with you!',
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.grey.shade600,
-              ),
+              style: TextStyle(fontSize: 15, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 32),
             // Buttons
@@ -1088,10 +1138,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
                 ),
                 child: const Text(
                   'Decline',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
