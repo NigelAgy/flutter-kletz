@@ -39,6 +39,17 @@ class UserState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Refresh user data from API
+  Future<void> refreshUser() async {
+    final service = AuthService();
+    final userData = await service.me();
+
+    if (!userData.containsKey('error')) {
+      final user = User.fromJson(userData);
+      setUser(user);
+    }
+  }
+
   void clearUser() {
     _user = null;
     _lat = null;

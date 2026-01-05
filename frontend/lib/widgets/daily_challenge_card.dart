@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:frontend/styles/colors.dart';
+import '../generated/l10n.dart';
 
 class DailyChallengeCard extends StatefulWidget {
   final String title;
@@ -231,9 +232,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Daily Challenge',
-                                  style: TextStyle(
+                                Text(
+                                  S.of(context).dailyChallengeTitle,
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF1A1A2E),
@@ -242,8 +243,8 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                                 const SizedBox(height: 4),
                                 Text(
                                   widget.isCompleted
-                                      ? '🎉 Great job today!'
-                                      : 'Expires in ${_formatDuration(remaining)}',
+                                      ? S.of(context).greatJob
+                                      : S.of(context).expiresIn(_formatDuration(remaining)),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -309,7 +310,7 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                                   ),
                                   SizedBox(width: 8),
                                   Text(
-                                    'Challenge Completed',
+                                    S.of(context).challengeCompleted,
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -333,9 +334,9 @@ class _DailyChallengeCardState extends State<DailyChallengeCard>
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Mark as Done',
-                                  style: TextStyle(
+                                child: Text(
+                                  S.of(context).markAsDone,
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),

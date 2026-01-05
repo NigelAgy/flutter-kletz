@@ -1,17 +1,21 @@
 import 'package:flutter/material.dart';
 import '../widgets/custom_buttons.dart';
 import '../services/socket_service.dart';
+import '../widgets/celebration_overlay.dart';
 
 class ChallengeScreen extends StatefulWidget {
   final String myPhotoUrl;
   final String otherPhotoUrl;
   final String roomId; // We need roomId here too to finish
+  final Map<String, dynamic>? challenge; // Dynamic challenge data
 
   const ChallengeScreen({
     super.key,
     required this.myPhotoUrl,
     required this.otherPhotoUrl,
-    this.roomId = '', // Optional for now if we track it in service, but better explicit
+    this.roomId =
+        '', // Optional for now if we track it in service, but better explicit
+    this.challenge, // Optional challenge data
   });
 
   @override
@@ -20,16 +24,17 @@ class ChallengeScreen extends StatefulWidget {
 
 class _ChallengeScreenState extends State<ChallengeScreen> {
   final SocketService _socketService = SocketService();
-  
+  bool _showCelebration = false;
+
   @override
   void initState() {
     super.initState();
     _socketService.onChallengeFinished = () {
       if (mounted) {
-         _exitChallenge();
+        _startCelebration();
       }
     };
-    
+
     // NEW: Handle when partner leaves/cancels the challenge
     _socketService.onPartnerLeft = () {
       if (mounted) {
@@ -48,10 +53,16 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     _socketService.onPartnerLeft = null;
     super.dispose();
   }
-  
+
+  void _startCelebration() {
+    setState(() {
+      _showCelebration = true;
+    });
+  }
+
   void _exitChallenge() {
-      // Navigate back to map (pop until first)
-      Navigator.of(context).popUntil((route) => route.isFirst);
+    // Navigate back to map (pop until first)
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   // NEW: Cancel and notify partner
@@ -76,83 +87,115 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Photos with enhanced visibility
-              Row(
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _buildAvatar(widget.myPhotoUrl, const Color(0xFF6366F1)), // Indigo
-                  const SizedBox(width: 24),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF6366F1).withOpacity(0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                  // Photos with enhanced visibility
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildAvatar(
+                        widget.myPhotoUrl,
+                        const Color(0xFF6366F1),
+                      ), // Indigo
+                      const SizedBox(width: 24),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
                         ),
-                      ],
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF6366F1).withOpacity(0.4),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Text(
+                          "VS",
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      _buildAvatar(
+                        widget.otherPhotoUrl,
+                        const Color(0xFFEC4899),
+                      ), // Pink
+                    ],
+                  ),
+                  const SizedBox(height: 40),
+
+                  // Dynamic challenge text
+                  Text(
+                    widget.challenge != null
+                        ? widget.challenge!['title'] ??
+                              'Complete the challenge together!'
+                        : 'Do a "rock-paper-scissors"\nbest of three.',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
                     ),
-                    child: const Text(
-                      "VS",
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
-                        letterSpacing: 2,
+                  ),
+                  if (widget.challenge != null &&
+                      widget.challenge!['description'] != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12.0),
+                      child: Text(
+                        widget.challenge!['description'],
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 24),
-                  _buildAvatar(widget.otherPhotoUrl, const Color(0xFFEC4899)), // Pink
-                ],
-              ),
-              const SizedBox(height: 40),
-              
-              const Text(
-                "Do a \"rock-paper-scissors\"\nbest of three.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
-              ),
-              
-              const Spacer(),
-              
-              Row(
-                children: [
-                  Expanded(
-                    child: SecondaryButton(
-                      text: "Cancel",
-                      onPressed: _cancelChallenge, // Notify partner and leave
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: PrimaryButton(
-                      text: "Done",
-                      onPressed: _finishChallenge,
-                    ),
+
+                  const Spacer(),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SecondaryButton(
+                          text: "Cancel",
+                          onPressed:
+                              _cancelChallenge, // Notify partner and leave
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: PrimaryButton(
+                          text: "Done",
+                          onPressed: _finishChallenge,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
-        ),
+          if (_showCelebration) CelebrationOverlay(onFinished: _exitChallenge),
+        ],
       ),
     );
   }
@@ -171,12 +214,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             spreadRadius: 2,
           ),
         ],
-        image: DecorationImage(
-          image: NetworkImage(url),
-          fit: BoxFit.cover,
-        ),
+        image: DecorationImage(image: NetworkImage(url), fit: BoxFit.cover),
       ),
     );
   }
 }
-

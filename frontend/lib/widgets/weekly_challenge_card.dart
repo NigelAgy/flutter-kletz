@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/styles/colors.dart';
 import 'package:frontend/models/challenge_item.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+import '../generated/l10n.dart';
 
 class WeeklyChallengeCard extends StatefulWidget {
   final List<ChallengeItem> data;
@@ -220,9 +221,9 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Weekly Goals',
-                                  style: TextStyle(
+                                Text(
+                                  S.of(context).weeklyGoals,
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                     color: Color(0xFF1A1A2E),
@@ -231,8 +232,8 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                                 const SizedBox(height: 4),
                                 Text(
                                   remainingCount == 0
-                                      ? 'All goals completed! 🎉'
-                                      : 'Complete $remainingCount more goal${remainingCount == 1 ? '' : 's'} this week',
+                                      ? S.of(context).allGoalsCompleted
+                                      : S.of(context).weeklyGoalProgress(remainingCount),
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -334,7 +335,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          "Completed",
+                                          S.of(context).completed,
                                           style: TextStyle(
                                             color: appColors.green,
                                             fontWeight: FontWeight.w600,
@@ -385,9 +386,9 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                child: const Text(
-                                  'Mark as Done',
-                                  style: TextStyle(
+                                child: Text(
+                                  S.of(context).markAsDone,
+                                  style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
                                   ),

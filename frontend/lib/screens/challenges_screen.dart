@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../viewModels/user_state.dart';
 import '../widgets/weekly_challenge_card.dart';
 import '../services/challenge_service.dart';
+import '../generated/l10n.dart';
 
 class ChallengesScreen extends StatefulWidget {
   @override
@@ -146,8 +147,10 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
         }
       });
 
-      // Update user points in provider if needed (usually handled by listener or refetch)
-      // context.read<UserState>().refreshUser();
+      // Update user points in provider
+      if (mounted) {
+        context.read<UserState>().refreshUser();
+      }
     }
   }
 
@@ -414,9 +417,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Text(
-                      'Challenge Completed!',
-                      style: TextStyle(
+                    Text(
+                      S.of(context).challengeCompleted,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: Color(0xFF4CAF50),
@@ -438,9 +441,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text(
-                        'Maybe Later',
-                        style: TextStyle(
+                      child: Text(
+                        S.of(context).maybeLater,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFF6B7280),
@@ -466,7 +469,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  'Challenge completed! +${item.points} points',
+                                  S.of(context).pointsEarned(item.points),
                                 ),
                               ],
                             ),
@@ -487,16 +490,16 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.check_circle_outline_rounded, size: 20),
-                          SizedBox(width: 8),
+                          const Icon(Icons.check_circle_outline_rounded, size: 20),
+                          const SizedBox(width: 8),
                           Text(
-                            'Mark as Done',
-                            style: TextStyle(
+                            S.of(context).markAsDone,
+                            style: const TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -560,9 +563,9 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                         () => onClickDone(dailyChallenge!.id),
                       )
                     else if (!_isLoading)
-                      const Padding(
-                        padding: EdgeInsets.all(16.0),
-                        child: Text('No daily challenge available'),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(S.of(context).noDailyChallenge),
                       ),
                     if (personalChallenges.isNotEmpty)
                       WeeklyChallengeCard(
@@ -574,7 +577,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                     else if (!_isLoading && personalChallenges.isEmpty)
                       Padding(
                         padding: EdgeInsets.all(16.0),
-                        child: Text('No personal challenges available'),
+                        child: Text(S.of(context).noPersonalChallenges),
                       ),
 
                     // Extra Challenges Section
@@ -585,8 +588,8 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                         child: Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            'Extra Challenges',
-                            style: TextStyle(
+                            S.of(context).extraChallenges,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: Color(0xFF1A1A2E),

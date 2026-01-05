@@ -1,6 +1,6 @@
-import { Request, Response } from "express";
-import prisma from "../prisma";
-import { ChallengeType } from "../constants/databaseConstants";
+import { Request, Response } from 'express';
+import prisma from '../prisma';
+import { ChallengeType } from '../constants/databaseConstants';
 
 /**
  * Returns all personal challenges for the authenticated user.
@@ -18,7 +18,7 @@ export const personal = async (req: Request, res: Response) => {
     ChallengeType.Personal
   );
   if (challenges.length === 0)
-    return res.status(404).json({ message: "Personal challenges not found" });
+    return res.status(404).json({ message: 'Personal challenges not found' });
 
   return res.json(challenges);
 };
@@ -36,7 +36,7 @@ export const daily = async (req: Request, res: Response) => {
   const { userId } = req;
   const challenges = await getUserChallengesByType(userId, ChallengeType.Daily);
   if (challenges.length === 0)
-    return res.status(404).json({ message: "Daily challenge not found" });
+    return res.status(404).json({ message: 'Daily challenge not found' });
 
   return res.json(challenges[0]);
 };
@@ -54,7 +54,7 @@ export const random = async (req: Request, res: Response) => {
   const { userId } = req;
   const challenges = await getUserChallengesByType(userId, ChallengeType.Extra);
   if (challenges.length === 0)
-    return res.status(404).json({ message: "No extra challenges found" });
+    return res.status(404).json({ message: 'No extra challenges found' });
 
   return res.json(challenges);
 };
@@ -74,7 +74,7 @@ export const completeChallenge = async (req: Request, res: Response) => {
   const userChallengeId = req.params.userChallengeId;
   if (!userChallengeId)
     return res.status(400).json({
-      message: "User challenge id must exist as route parameter",
+      message: 'User challenge id must exist as route parameter',
     });
 
   const userChallenge = await prisma.userChallenge.findUnique({
@@ -83,13 +83,13 @@ export const completeChallenge = async (req: Request, res: Response) => {
 
   if (!userChallenge)
     return res.status(404).json({
-      message: "Could not find user challenge row",
+      message: 'Could not find user challenge row',
     });
 
   if (userChallenge.user_id !== userId) {
     return res
       .status(403)
-      .json({ message: "Not authorized to complete this challenge" });
+      .json({ message: 'Not authorized to complete this challenge' });
   }
 
   // Updating the userChallenge and user table and inserting a new row into history table.
@@ -122,7 +122,43 @@ export const completeChallenge = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true });
   } catch (error) {
     console.error(error);
-    return res.status(500).json({ message: "Failed to complete challenge" });
+    return res.status(500).json({ message: 'Failed to complete challenge' });
+  }
+};
+
+/**
+ * Returns a random challenge suitable for two-person activities.
+ *
+ * Endpoint: GET /api/challenges/connection
+ *
+ * @param {Request} req - Express request.
+ * @param {Response} res - Express response object returning a random challenge.
+ */
+export const connectionChallenge = async (req: Request, res: Response) => {
+  try {
+    // Get all challenges that are suitable for two-person activities
+    // For now, we'll use all challenges, but you can filter by category if needed
+    const allChallenges = await prisma.challenge.findMany({});
+
+    if (allChallenges.length === 0) {
+      return res.status(404).json({ message: 'No challenges found' });
+    }
+
+    // Select a random challenge
+    const randomIndex = Math.floor(Math.random() * allChallenges.length);
+    const selectedChallenge = allChallenges[randomIndex];
+
+    return res.json({
+      challengeId: selectedChallenge.id,
+      title: selectedChallenge.title,
+      description: selectedChallenge.description,
+      points: selectedChallenge.points,
+      difficulty: selectedChallenge.difficulty,
+      category: selectedChallenge.category,
+    });
+  } catch (error) {
+    console.error('Error fetching connection challenge:', error);
+    return res.status(500).json({ message: 'Failed to fetch challenge' });
   }
 };
 

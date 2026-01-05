@@ -7,6 +7,7 @@ import '../viewModels/user_state.dart';
 import '../widgets/map_screen.dart';
 import '../styles/colors.dart';
 import 'camera_verify_screen.dart';
+import '../generated/l10n.dart';
 
 class OtherUsersScreen extends StatefulWidget {
   const OtherUsersScreen({super.key});
@@ -119,7 +120,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
         });
 
         if (data['accepted'] != true) {
-          _showStyledSnackBar('Connection declined', isError: true);
+          _showStyledSnackBar(S.of(context).connectionDeclined, isError: true);
         }
       }
     };
@@ -127,19 +128,23 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
     _socketService.onRequestCancelled = (data) {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        _showStyledSnackBar('Connection request was cancelled', isError: true);
+        _showStyledSnackBar(S.of(context).connectionCancelled, isError: true);
       }
     };
 
     _socketService.onStartVerification = (data) {
       final roomId = data['roomId'] as String;
+      final challenge = data['challenge'] as Map<String, dynamic>?;
       setState(() {
         _isWaiting = false;
         _pendingConnectionUserId = null;
       });
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => CameraVerifyScreen(roomId: roomId)),
+        MaterialPageRoute(
+          builder: (_) =>
+              CameraVerifyScreen(roomId: roomId, challenge: challenge),
+        ),
       );
     };
 
@@ -350,7 +355,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        '${_onlineUsers.length} nearby',
+                        S.of(context).usersNearby(_onlineUsers.length),
                         style: const TextStyle(
                           fontWeight: FontWeight.w600,
                           fontSize: 13,
@@ -454,9 +459,9 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
-                              'Location Sharing',
-                              style: TextStyle(
+                            Text(
+                              S.of(context).locationSharing,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
                                 color: Colors.black87,
@@ -465,8 +470,8 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                             const SizedBox(height: 2),
                             Text(
                               userState.isSharingLocation
-                                  ? 'Others can find you'
-                                  : 'You are hidden',
+                                  ? S.of(context).othersCanFindYou
+                                  : S.of(context).youAreHidden,
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.grey.shade600,
@@ -583,9 +588,9 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
-                'No one nearby yet',
-                style: TextStyle(
+              Text(
+                S.of(context).noOneNearby,
+                style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                   color: Colors.black87,
@@ -593,7 +598,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               ),
               const SizedBox(height: 4),
               Text(
-                'Waiting for others to join...',
+                S.of(context).waitingForOthers,
                 style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
               ),
             ],
@@ -789,7 +794,7 @@ class _UserCard extends StatelessWidget {
                         Icon(Icons.handshake_outlined, size: 14),
                         SizedBox(width: 4),
                         Text(
-                          'Connect',
+                          S.of(context).connect,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,

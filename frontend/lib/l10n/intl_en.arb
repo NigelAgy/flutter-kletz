@@ -6,11 +6,75 @@
   "profileTab": "Profile",
   "challengesTab": "Challenges",
   "otherUsersTab": "Find Other Users",
+  "dailyChallengeTitle": "Daily Challenge",
+  "greatJob": "🎉 Great job today!",
+  "expiresIn": "Expires in {time}",
+  "challengeCompleted": "Challenge Completed",
+  "markAsDone": "Mark as Done",
+  "weeklyGoals": "Weekly Goals",
+  "allGoalsCompleted": "All goals completed! 🎉",
+  "weeklyGoalProgress": "{count, plural, one{Complete 1 more goal this week} other{Complete {count} more goals this week}}",
+  "noDailyChallenge": "No daily challenge available",
+  "noPersonalChallenges": "No personal challenges available",
+  "extraChallenges": "Extra Challenges",
+  "maybeLater": "Maybe Later",
+  "pointsEarned": "Challenge completed! +{points} points",
+  "completed": "Completed",
+  "averageHeader": "AVERAGE",
+  "averageChallenges": "{average} Challenges",
+  "usersNearby": "{count} nearby",
+  "locationSharing": "Location Sharing",
+  "othersCanFindYou": "Others can find you",
+  "youAreHidden": "You are hidden",
+  "noOneNearby": "No one nearby yet",
+  "waitingForOthers": "Waiting for others to join...",
+  "connect": "Connect",
+  "connectionDeclined": "Connection declined",
+  "connectionCancelled": "Connection request was cancelled",
+  "welcome": "Welcome",
+  "enterEmailStarted": "Enter your email to get started",
+  "emailAddress": "Email address",
+  "continueButton": "Continue",
 
   "@scoreText": {
     "description": "Text showing the user's score",
     "placeholders": {
       "score": {}
+    }
+  },
+  "@weeklyGoalProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@pointsEarned": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@averageChallenges": {
+    "placeholders": {
+      "average": {
+        "type": "int"
+      }
+    }
+  },
+  "@usersNearby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   }
 }

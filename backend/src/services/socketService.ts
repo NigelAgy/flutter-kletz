@@ -161,7 +161,7 @@ export class SocketService {
       // 3. Respond Connection
       socket.on(
         'respond_connection',
-        (data: { toUserId: string; accepted: boolean }) => {
+        async (data: { toUserId: string; accepted: boolean }) => {
           const responderId = this.socketToUser.get(socket.id);
           if (!responderId) return;
 
@@ -186,8 +186,39 @@ export class SocketService {
               this.userToRoom.set(responder.id, roomId);
               this.userToRoom.set(data.toUserId, roomId);
 
-              // Notify both to start verification
-              this.io.to(roomId).emit('start_verification', { roomId });
+              // Get a random challenge for this connection
+              try {
+                const challenges = await prisma.challenge.findMany({});
+                if (challenges.length > 0) {
+                  const randomIndex = Math.floor(
+                    Math.random() * challenges.length
+                  );
+                  const selectedChallenge = challenges[randomIndex];
+
+                  if (selectedChallenge) {
+                    // Notify both to start verification with the challenge
+                    this.io.to(roomId).emit('start_verification', {
+                      roomId,
+                      challenge: {
+                        challengeId: selectedChallenge.id,
+                        title: selectedChallenge.title,
+                        description: selectedChallenge.description,
+                        points: selectedChallenge.points,
+                      },
+                    });
+                  } else {
+                    // Fallback if challenge is undefined
+                    this.io.to(roomId).emit('start_verification', { roomId });
+                  }
+                } else {
+                  // Fallback if no challenges found
+                  this.io.to(roomId).emit('start_verification', { roomId });
+                }
+              } catch (error) {
+                console.error('Error fetching challenge:', error);
+                // Fallback if error occurs
+                this.io.to(roomId).emit('start_verification', { roomId });
+              }
 
               // Mark users as busy
               responder.status = 'busy';

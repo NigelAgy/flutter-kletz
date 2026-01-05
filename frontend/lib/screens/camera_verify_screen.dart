@@ -7,7 +7,8 @@ import 'challenge_screen.dart';
 
 class CameraVerifyScreen extends StatefulWidget {
   final String roomId;
-  const CameraVerifyScreen({super.key, required this.roomId});
+  final Map<String, dynamic>? challenge;
+  const CameraVerifyScreen({super.key, required this.roomId, this.challenge});
 
   @override
   State<CameraVerifyScreen> createState() => _CameraVerifyScreenState();
@@ -155,6 +156,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
             myPhotoUrl: _myPhotoUrl!,
             otherPhotoUrl: _otherPhotoUrl!,
             roomId: widget.roomId,
+            challenge: widget.challenge,
           ),
         ),
       );

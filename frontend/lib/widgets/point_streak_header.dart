@@ -36,12 +36,19 @@ class PointsStreakHeader extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                points.toString(),
-                style: TextStyle(
-                  fontSize: numberSize,
-                  fontWeight: FontWeight.bold,
-                ),
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: points),
+                duration: const Duration(seconds: 1),
+                curve: Curves.easeOutExpo,
+                builder: (context, value, child) {
+                  return Text(
+                    value.toString(),
+                    style: TextStyle(
+                      fontSize: numberSize,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  );
+                },
               ),
               Text(
                 "Points",
@@ -89,12 +96,19 @@ class PointsStreakHeader extends StatelessWidget {
                     style: TextStyle(fontSize: iconSize),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    streak.toString(),
-                    style: TextStyle(
-                      fontSize: numberSize,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  TweenAnimationBuilder<int>(
+                    tween: IntTween(begin: 0, end: streak),
+                    duration: const Duration(seconds: 1),
+                    curve: Curves.easeOutExpo,
+                    builder: (context, value, child) {
+                      return Text(
+                        value.toString(),
+                        style: TextStyle(
+                          fontSize: numberSize,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

@@ -4,6 +4,7 @@ import 'package:frontend/screens/verify_code_screen.dart';
 import 'package:frontend/widgets/loading_button.dart';
 import 'package:provider/provider.dart';
 import '../viewModels/auth_state.dart';
+import '../generated/l10n.dart';
 
 class EmailEntryScreen extends StatelessWidget {
   const EmailEntryScreen({super.key});
@@ -118,7 +119,7 @@ class EmailEntryScreen extends StatelessWidget {
                         children: [
                           const Center(
                             child: Text(
-                              'Welcome',
+                              S.of(context).welcome,
                               style: TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w700,
@@ -130,7 +131,7 @@ class EmailEntryScreen extends StatelessWidget {
                           const SizedBox(height: 8),
                           Center(
                             child: Text(
-                              'Enter your email to get started',
+                              S.of(context).enterEmailStarted,
                               style: TextStyle(
                                 fontSize: 15,
                                 color: Colors.grey.shade500,
@@ -140,7 +141,7 @@ class EmailEntryScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 40),
                           Text(
-                            'Email address',
+                            S.of(context).emailAddress,
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
@@ -220,7 +221,7 @@ class EmailEntryScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 32),
                           LoadingButton(
-                            text: "Continue",
+                            text: S.of(context).continueButton,
                             isLoading: authState.isLoading,
                             onPressed: () {
                               goToNextPage();

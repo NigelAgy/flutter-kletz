@@ -1,17 +1,80 @@
 {
   "@@locale": "nl",
-
   "profileTitle": "Dit is het startscherm",
   "scoreText": "{score} Punten",
   "resetButton": "Score resetten",
   "profileTab": "Home",
   "challengesTab": "Uitdagingen",
   "otherUsersTab": "Andere gebruikers",
+  "dailyChallengeTitle": "Dagelijkse Uitdaging",
+  "greatJob": "🎉 Goed gedaan vandaag!",
+  "expiresIn": "Verloopt in {time}",
+  "challengeCompleted": "Uitdaging Voltooid",
+  "markAsDone": "Markeer als Klaar",
+  "weeklyGoals": "Wekelijkse Doelen",
+  "allGoalsCompleted": "Alle doelen bereikt! 🎉",
+  "weeklyGoalProgress": "{count, plural, one{Voltooi nog 1 doel deze week} other{Voltooi nog {count} doelen deze week}}",
+  "noDailyChallenge": "Geen dagelijkse uitdaging beschikbaar",
+  "noPersonalChallenges": "Geen persoonlijke uitdagingen beschikbaar",
+  "extraChallenges": "Extra Uitdagingen",
+  "maybeLater": "Misschien later",
+  "pointsEarned": "Uitdaging voltooid! +{points} punten",
+  "completed": "Voltooid",
+  "averageHeader": "GEMIDDELDE",
+  "averageChallenges": "{average} Uitdagingen",
+  "usersNearby": "{count} in de buurt",
+  "locationSharing": "Locatie delen",
+  "othersCanFindYou": "Anderen kunnen je vinden",
+  "youAreHidden": "Je bent verborgen",
+  "noOneNearby": "Nog niemand in de buurt",
+  "waitingForOthers": "Wachten op anderen...",
+  "connect": "Verbinden",
+  "connectionDeclined": "Verbinding geweigerd",
+  "connectionCancelled": "Verbindingsverzoek geannuleerd",
+  "welcome": "Welkom",
+  "enterEmailStarted": "Voer je e-mailadres in om te beginnen",
+  "emailAddress": "E-mailadres",
+  "continueButton": "Doorgaan",
 
   "@scoreText": {
     "description": "Text showing the user's score",
     "placeholders": {
       "score": {}
+    }
+  },
+  "@weeklyGoalProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@expiresIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "@pointsEarned": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@averageChallenges": {
+    "placeholders": {
+      "average": {
+        "type": "int"
+      }
+    }
+  },
+  "@usersNearby": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
     }
   }
 }

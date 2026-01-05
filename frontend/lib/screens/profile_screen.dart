@@ -7,6 +7,7 @@ import 'package:frontend/widgets/leaderboard.dart';
 import 'package:frontend/widgets/challenge_calendar.dart';
 import 'package:provider/provider.dart';
 import 'package:frontend/viewModels/user_state.dart';
+import '../generated/l10n.dart';
 
 class ProfileScreen extends StatefulWidget {
   @override
@@ -105,12 +106,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Challenges',
+                  Text(
+                    S.of(context).challengesTab,
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
                   ),
                   Text(
-                    'AVERAGE\n$average Challenges',
+                    '${S.of(context).averageHeader}\n${S.of(context).averageChallenges(average)}',
                     style: const TextStyle(fontSize: 14, color: Colors.grey),
                   ),
                   const SizedBox(height: 20),
