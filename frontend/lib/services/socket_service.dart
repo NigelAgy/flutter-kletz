@@ -22,6 +22,8 @@ class SocketService {
   Function(dynamic)? onRequestCancelled;
   // NEW: Partner left callback (when partner leaves challenge/camera screen)
   Function()? onPartnerLeft;
+  // NEW: Connection callback to handle re-joins
+  Function()? onConnectCallback;
 
   SocketService._internal();
 
@@ -50,6 +52,7 @@ class SocketService {
 
     _socket!.onConnect((_) {
       print('✅ Socket Connected');
+      onConnectCallback?.call();
     });
 
     _socket!.onDisconnect((_) => print('❌ Socket Disconnected'));

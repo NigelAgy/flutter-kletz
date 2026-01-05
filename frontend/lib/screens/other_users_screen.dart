@@ -31,6 +31,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
 
   final SocketService _socketService = SocketService();
   bool _joinedMap = false;
+  bool _wasSharingLocation = false;
   Timer? _locationTimer;
   Timer? _cleanupTimer;
   // Track last known location to avoid redundant updates
@@ -40,6 +41,10 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   @override
   void initState() {
     super.initState();
+
+    // Initialize previous sharing state
+    final userState = Provider.of<UserState>(context, listen: false);
+    _wasSharingLocation = userState.isSharingLocation;
 
     // Pulse animation for online indicators
     _pulseController = AnimationController(
@@ -61,19 +66,18 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
 
-    // Start location update timer
-    _locationTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+    // Start location update timer - HIGH FREQUENCY (500ms)
+    _locationTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
       _broadcastLocation();
     });
 
-    // Start cleanup timer to remove stale users (ghosts)
+    // Start cleanup timer - Remove users not seen in 30 seconds (High tolerance)
     _cleanupTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted) return;
       setState(() {
         final now = DateTime.now();
-        // Remove users not seen in 10 seconds (5x update rate)
         _onlineUsers.removeWhere((u) =>
-             u.lastSeen != null && now.difference(u.lastSeen!).inSeconds > 10);
+             u.lastSeen != null && now.difference(u.lastSeen!).inSeconds > 30);
       });
     });
 
@@ -87,8 +91,21 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
     if (!mounted) return;
     final userState = Provider.of<UserState>(context, listen: false);
     
-    if (userState.isSharingLocation && _joinedMap && userState.lat != null && userState.lon != null) {
-      _socketService.updateLocation(userState.lat!, userState.lon!);
+    // Only broadcast if sharing is enabled AND we have location data
+    if (userState.isSharingLocation && userState.lat != null && userState.lon != null) {
+      if (!_joinedMap) {
+         // If we haven't joined yet (or got disconnected), join now
+         _socketService.joinMap(
+          userState.user!.id,
+          userState.user!.username,
+          userState.lat!,
+          userState.lon!,
+        );
+        _joinedMap = true;
+      } else {
+        // Normal update
+        _socketService.updateLocation(userState.lat!, userState.lon!);
+      }
     }
   }
 
@@ -97,6 +114,14 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
     if (userState.user == null) return;
 
     _socketService.init();
+
+    // Re-join map on socket reconnect
+    _socketService.onConnectCallback = () {
+      if (mounted && userState.isSharingLocation && userState.lat != null && userState.lon != null) {
+        _joinedMap = false; // Force re-join next tick
+        _broadcastLocation();
+      }
+    };
 
     _socketService.onUserJoined = (data) {
       if (data['id'] == userState.user!.id) return;
@@ -132,6 +157,17 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
             photoUrl: oldUser.photoUrl,
             lastSeen: DateTime.now(),
           );
+        } else {
+             // If we get a move event for a new user, add them
+             // This helps if we missed the 'join' event
+             try {
+                // Construct a partial user until we get more info? 
+                // data usually only has id and coords in moved, 
+                // but let's see if we can adapt.
+                // ideally user_moved should send name/photo too, 
+                // OR we just wait for 'existing_users' or 'user_joined'.
+                // For now, we'll just ignore or wait for the join.
+             } catch(e) {}
         }
       });
     };
@@ -200,9 +236,11 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
     final lon = userState.lon;
 
     if (lat != null && lon != null) {
-      // Always join map to listen, even if hidden
-      // We control visibility by choosing whether to BROADCAST location updates
-      if (!_joinedMap) {
+      final bool toggledOn = userState.isSharingLocation && !_wasSharingLocation;
+      final bool toggledOff = !userState.isSharingLocation && _wasSharingLocation;
+      
+      if (toggledOn || (!_joinedMap && userState.isSharingLocation)) {
+        // Force join map immediately
         _socketService.joinMap(
           userState.user!.id,
           userState.user!.username,
@@ -210,10 +248,14 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
           lon,
         );
         _joinedMap = true;
-        _lastLat = lat;
-        _lastLon = lon;
+      } else if (toggledOff) {
+        // Leave map immediately
+        _socketService.leaveMap();
+        _joinedMap = false;
       }
-      // Note: Updates are now handled by _locationTimer which checks isSharingLocation
+      
+      // Update state tracking
+      _wasSharingLocation = userState.isSharingLocation;
     }
   }
 
