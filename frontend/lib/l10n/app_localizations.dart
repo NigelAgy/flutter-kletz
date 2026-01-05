@@ -133,6 +133,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find Other Users'**
   String get otherUsersTab;
+
+  /// No description provided for @dailyChallengeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Challenge'**
+  String get dailyChallengeTitle;
+
+  /// No description provided for @greatJob.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Great job today!'**
+  String get greatJob;
+
+  /// No description provided for @expiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {time}'**
+  String expiresIn(String time);
+
+  /// No description provided for @challengeCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge Completed'**
+  String get challengeCompleted;
+
+  /// No description provided for @markAsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Done'**
+  String get markAsDone;
+
+  /// No description provided for @weeklyGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Goals'**
+  String get weeklyGoals;
+
+  /// No description provided for @allGoalsCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All goals completed! 🎉'**
+  String get allGoalsCompleted;
+
+  /// No description provided for @weeklyGoalProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Complete 1 more goal this week} other{Complete {count} more goals this week}}'**
+  String weeklyGoalProgress(int count);
+
+  /// No description provided for @noDailyChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'No daily challenge available'**
+  String get noDailyChallenge;
+
+  /// No description provided for @noPersonalChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal challenges available'**
+  String get noPersonalChallenges;
+
+  /// No description provided for @extraChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Challenges'**
+  String get extraChallenges;
+
+  /// No description provided for @maybeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe Later'**
+  String get maybeLater;
+
+  /// No description provided for @pointsEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Challenge completed! +{points} points'**
+  String pointsEarned(int points);
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @averageHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'AVERAGE'**
+  String get averageHeader;
+
+  /// No description provided for @averageChallenges.
+  ///
+  /// In en, this message translates to:
+  /// **'{average} Challenges'**
+  String averageChallenges(int average);
+
+  /// No description provided for @usersNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} nearby'**
+  String usersNearby(int count);
+
+  /// No description provided for @locationSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Sharing'**
+  String get locationSharing;
+
+  /// No description provided for @othersCanFindYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Others can find you'**
+  String get othersCanFindYou;
+
+  /// No description provided for @youAreHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You are hidden'**
+  String get youAreHidden;
+
+  /// No description provided for @noOneNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'No one nearby yet'**
+  String get noOneNearby;
+
+  /// No description provided for @waitingForOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for others to join...'**
+  String get waitingForOthers;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// No description provided for @connectionDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection declined'**
+  String get connectionDeclined;
+
+  /// No description provided for @connectionCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection request was cancelled'**
+  String get connectionCancelled;
+
+  /// No description provided for @welcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcome;
+
+  /// No description provided for @enterEmailStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email to get started'**
+  String get enterEmailStarted;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddress;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
 }
 
 class _AppLocalizationsDelegate

@@ -148,6 +148,10 @@ export const connectionChallenge = async (req: Request, res: Response) => {
     const randomIndex = Math.floor(Math.random() * allChallenges.length);
     const selectedChallenge = allChallenges[randomIndex];
 
+    if (!selectedChallenge) {
+      return res.status(404).json({ message: 'No challenges found' });
+    }
+
     return res.json({
       challengeId: selectedChallenge.id,
       title: selectedChallenge.title,

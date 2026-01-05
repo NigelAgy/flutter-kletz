@@ -244,7 +244,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: categoryColor.withOpacity(0.15),
+                    color: categoryColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
@@ -264,7 +264,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: categoryColor.withOpacity(0.1),
+                          color: categoryColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -283,7 +283,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: difficultyColor.withOpacity(0.15),
+                          color: difficultyColor.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -314,7 +314,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFFD700).withOpacity(0.4),
+                        color: const Color(0xFFFFD700).withValues(alpha: 0.4),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                       ),
@@ -395,10 +395,10 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50).withOpacity(0.1),
+                  color: const Color(0xFF4CAF50).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -468,9 +468,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                                   color: Colors.white,
                                 ),
                                 const SizedBox(width: 12),
-                                Text(
-                                  S.of(context).pointsEarned(item.points),
-                                ),
+                                Text(S.of(context).pointsEarned(item.points)),
                               ],
                             ),
                             backgroundColor: const Color(0xFF4CAF50),
@@ -493,13 +491,16 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.check_circle_outline_rounded, size: 20),
+                          const Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             S.of(context).markAsDone,
                             style: const TextStyle(
                               fontSize: 15,
-                                fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
@@ -521,11 +522,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
     final user = context.watch<UserState>().user;
 
     if (user == null) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
