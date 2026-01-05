@@ -23,9 +23,17 @@ void main() async {
       // Load environment variables
       try {
         await dotenv.load(fileName: ".env");
-        debugPrint('Environment variables loaded successfully');
+        debugPrint('✅ Environment variables loaded successfully');
+        final baseUrl = dotenv.env['BASE_URL'];
+        if (baseUrl != null && baseUrl.isNotEmpty) {
+          debugPrint('📋 BASE_URL from .env: $baseUrl');
+        } else {
+          debugPrint(
+            '⚠️  No BASE_URL found in .env, will use platform defaults',
+          );
+        }
       } catch (e) {
-        debugPrint('Error loading environment variables: $e');
+        debugPrint('❌ Error loading environment variables: $e');
         debugPrint(
           'Ensure .env file exists in frontend/ directory and is included in pubspec.yaml assets',
         );

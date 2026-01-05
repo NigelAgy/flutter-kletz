@@ -57,9 +57,9 @@ echo "1. Dumping local database..."
 echo "2. Restoring to remote database..."
 
 # pg_dump flags:
-# --no-owner --no-acl: Skips ownership/privilege commands (avoids permission errors on managed DBs)
-# --clean --if-exists: Drops objects before creating them (ensures exact match)
-# --exclude-table-data=spatial_ref_sys: PostGIS often manages this, syncing it can cause issues
+# --no-owner --no-acl: Skips ownership/privilege commands
+# --clean --if-exists: Drops objects before creating them
+# --exclude-table-data=spatial_ref_sys: PostGIS often manages this
 pg_dump "$LOCAL_DB_URL" \
   --no-owner \
   --no-acl \
@@ -68,6 +68,7 @@ pg_dump "$LOCAL_DB_URL" \
   --exclude-table-data=spatial_ref_sys \
   | psql "$REMOTE_DB_URL"
 
+# Check exit code
 if [ $? -eq 0 ]; then
   echo ""
   echo "✅ Database sync completed successfully!"
@@ -75,4 +76,3 @@ else
   echo ""
   echo "❌ Sync failed. Check the error messages above."
 fi
-

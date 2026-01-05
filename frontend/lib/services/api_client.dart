@@ -3,7 +3,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:frontend/services/token_storage.dart';
 
 import 'package:frontend/config/app_config.dart';
@@ -21,6 +20,9 @@ class ApiClient {
   factory ApiClient() => _instance;
 
   ApiClient._internal() {
+    print('🚀 Initializing ApiClient with BASE_URL: $BASE_URL');
+    print('📍 Backend source: ${AppConfig.source ?? "unknown"}');
+
     _dio = Dio(
       BaseOptions(
         baseUrl: BASE_URL,

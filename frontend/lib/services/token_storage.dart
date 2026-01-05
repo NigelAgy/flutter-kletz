@@ -5,7 +5,9 @@ class TokenStorage {
   static const _refreshTokenKey = 'REFRESH_TOKEN';
 
   // One static instance of secure storage
-  static const FlutterSecureStorage _storage = FlutterSecureStorage();
+  static const FlutterSecureStorage _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
 
   // Save tokens
   static Future<void> saveTokens(String accessToken, String refreshToken) async {
