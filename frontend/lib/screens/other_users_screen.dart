@@ -327,10 +327,10 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                             height: 10,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: appColors.green,
+                              color: appColors.blue,
                               boxShadow: [
                                 BoxShadow(
-                                  color: appColors.green.withValues(alpha: 0.5 * _pulseAnimation.value),
+                                  color: appColors.blue.withValues(alpha: 0.5 * _pulseAnimation.value),
                                   blurRadius: 6,
                                   spreadRadius: 2 * _pulseAnimation.value,
                                 ),
@@ -361,7 +361,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
             left: 0,
             right: 0,
             child: SizedBox(
-              height: 160,
+              height: 190,
               child: _onlineUsers.isEmpty
                   ? _buildEmptyState()
                   : _buildUsersList(),
@@ -390,7 +390,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
 
           // Location Toggle Overlay (Bottom Center)
           Positioned(
-            bottom: MediaQuery.of(context).padding.bottom + 16,
+            bottom: 120,
             left: 16,
             right: 16,
             child: ClipRRect(
@@ -422,7 +422,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           color: userState.isSharingLocation
-                              ? appColors.green.withValues(alpha: 0.15)
+                              ? appColors.blue.withValues(alpha: 0.15)
                               : Colors.grey.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
@@ -431,7 +431,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                               ? Icons.location_on
                               : Icons.location_off,
                           color: userState.isSharingLocation
-                              ? appColors.green
+                              ? appColors.blue
                               : Colors.grey,
                           size: 22,
                         ),
@@ -476,8 +476,8 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                             gradient: userState.isSharingLocation
                                 ? LinearGradient(
                                     colors: [
-                                      appColors.green,
-                                      appColors.green.withValues(alpha: 0.8),
+                                      appColors.blue,
+                                      appColors.blue.withValues(alpha: 0.8),
                                     ],
                                   )
                                 : null,
@@ -487,7 +487,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
                             boxShadow: userState.isSharingLocation
                                 ? [
                                     BoxShadow(
-                                      color: appColors.green.withValues(alpha: 0.3),
+                                      color: appColors.blue.withValues(alpha: 0.3),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -559,13 +559,13 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: appColors.green.withValues(alpha: 0.1),
+                  color: appColors.blue.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.explore_outlined,
                   size: 32,
-                  color: appColors.green,
+                  color: appColors.blue,
                 ),
               ),
               const SizedBox(height: 12),
@@ -647,7 +647,7 @@ class _UserCard extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: appColors.green.withValues(alpha: 0.12),
+                  color: appColors.blue.withValues(alpha: 0.12),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -668,8 +668,8 @@ class _UserCard extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            appColors.green,
-                            appColors.green.withValues(alpha: 0.7),
+                            appColors.blue,
+                            appColors.blue.withValues(alpha: 0.7),
                           ],
                         ),
                       ),
@@ -683,7 +683,7 @@ class _UserCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: appColors.green,
+                            color: appColors.blue,
                           ),
                         ),
                       ),
@@ -700,11 +700,11 @@ class _UserCard extends StatelessWidget {
                             height: 14,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: appColors.green,
+                              color: appColors.blue,
                               border: Border.all(color: Colors.white, width: 2),
                               boxShadow: [
                                 BoxShadow(
-                                  color: appColors.green.withValues(alpha: 0.4 * pulseAnimation.value),
+                                  color: appColors.blue.withValues(alpha: 0.4 * pulseAnimation.value),
                                   blurRadius: 6,
                                   spreadRadius: 2 * pulseAnimation.value,
                                 ),
@@ -735,7 +735,7 @@ class _UserCard extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: onConnect,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: appColors.green,
+                      backgroundColor: appColors.blue,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: EdgeInsets.zero,
@@ -844,7 +844,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
                           ),
                         ),
                         child: CustomPaint(
-                          painter: _ArcPainter(color: appColors.green),
+                          painter: _ArcPainter(color: appColors.blue),
                         ),
                       ),
                     );
@@ -853,7 +853,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
                 // Avatar in center
                 CircleAvatar(
                   radius: 28,
-                  backgroundColor: appColors.green.withValues(alpha: 0.1),
+                  backgroundColor: appColors.blue.withValues(alpha: 0.1),
                   child: Text(
                     widget.userName.isNotEmpty
                         ? widget.userName[0].toUpperCase()
@@ -861,7 +861,7 @@ class _WaitingDialogState extends State<_WaitingDialog>
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: appColors.green,
+                      color: appColors.blue,
                     ),
                   ),
                 ),
@@ -974,7 +974,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: appColors.green.withValues(alpha: 0.1),
+                color: appColors.blue.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -983,7 +983,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
                   Icon(
                     Icons.notifications_active,
                     size: 16,
-                    color: appColors.green,
+                    color: appColors.blue,
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -991,7 +991,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: appColors.green,
+                      color: appColors.blue,
                     ),
                   ),
                 ],
@@ -1007,8 +1007,8 @@ class _ConnectionRequestDialog extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    appColors.green,
-                    appColors.green.withValues(alpha: 0.7),
+                    appColors.blue,
+                    appColors.blue.withValues(alpha: 0.7),
                   ],
                 ),
               ),
@@ -1020,7 +1020,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
-                    color: appColors.green,
+                    color: appColors.blue,
                   ),
                 ),
               ),
@@ -1049,7 +1049,7 @@ class _ConnectionRequestDialog extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: onAccept,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: appColors.green,
+                  backgroundColor: appColors.blue,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 16),

@@ -606,7 +606,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
                           .toList(),
                     ],
 
-                    SizedBox(height: 40), // Bottom padding
+                    SizedBox(height: 120), // Bottom padding for floating nav
                   ],
                 ),
               ),
