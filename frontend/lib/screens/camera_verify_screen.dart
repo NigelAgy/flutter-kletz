@@ -55,6 +55,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
 
   void _setupSocketListeners() {
     _socketService.onReceivePhoto = (data) {
+      print('📸 Received photo from partner: ${data['photoUrl']}');
       if (mounted) {
         setState(() {
           _otherPhotoUrl = data['photoUrl'];
@@ -62,28 +63,47 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         _checkAndNavigate();
       }
     };
+
+    // NEW: Handle partner leaving the camera/verification screen
+    _socketService.onPartnerLeft = () {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your partner left the session')),
+        );
+        Navigator.of(context).pop();
+      }
+    };
   }
 
   @override
   void dispose() {
     _controller?.dispose();
-    // Don't clear all listeners, just the photo one if needed
+    // Clear the specific listeners we set up for this screen
+    _socketService.onReceivePhoto = null;
+    _socketService.onPartnerLeft = null;
     super.dispose();
   }
 
   Future<void> _takePicture() async {
-    if (_controller == null || _initializeControllerFuture == null) return;
+    if (_controller == null || _initializeControllerFuture == null) {
+      print('❌ Camera controller not initialized');
+      return;
+    }
     
     try {
       await _initializeControllerFuture;
+      print('📷 Taking picture...');
       final image = await _controller!.takePicture();
+      print('📷 Picture taken: ${image.path}');
 
       setState(() {
         _isUploading = true;
       });
 
       final apiClient = ApiClient();
+      print('📤 Uploading to: upload/temp');
       final response = await apiClient.uploadFile('upload/temp', File(image.path));
+      print('📤 Upload response: ${response.statusCode} - ${response.data}');
       
       if (response.statusCode == 200) {
         final relativeUrl = response.data['url'];
@@ -91,6 +111,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         // Construct full URL
         final baseUrl = apiClient.dio.options.baseUrl.replaceAll('/api', '');
         final fullUrl = "$baseUrl$relativeUrl";
+        print('🔗 Full photo URL: $fullUrl');
         
         setState(() {
           _myPhotoUrl = fullUrl;
@@ -98,11 +119,13 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         });
 
         // Send to socket
+        print('📡 Sending photo to room ${widget.roomId}');
         _socketService.sendPhoto(widget.roomId, fullUrl);
         
         // Check if we can navigate (other photo may have arrived first)
         _checkAndNavigate();
       } else {
+        print('❌ Upload failed with status: ${response.statusCode}');
         setState(() => _isUploading = false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -110,8 +133,9 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
           );
         }
       }
-    } catch (e) {
-      print('Error taking/uploading picture: $e');
+    } catch (e, stackTrace) {
+      print('❌ Error taking/uploading picture: $e');
+      print('Stack trace: $stackTrace');
       setState(() => _isUploading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -135,6 +159,12 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
         ),
       );
     }
+  }
+
+  // Leave the session and notify partner
+  void _leaveSession() {
+    _socketService.leaveChallenge(widget.roomId);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -182,7 +212,7 @@ class _CameraVerifyScreenState extends State<CameraVerifyScreen> {
                         left: 16,
                         child: IconButton(
                           icon: const Icon(Icons.close, color: Colors.white, size: 30),
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: _leaveSession, // Notify partner and leave
                         ),
                       ),
 

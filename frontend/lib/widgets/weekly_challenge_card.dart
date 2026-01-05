@@ -41,6 +41,7 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
   @override
   Widget build(BuildContext context) {
     int completedCount = widget.data.where((c) => c.isCompleted).length;
+    int remainingCount = widget.data.length - completedCount;
     double progress = widget.data.isEmpty
         ? 0
         : completedCount / widget.data.length;
@@ -48,13 +49,26 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFFBF5), Color(0xFFFFF8F0)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFFF9800).withOpacity(0.2),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+            color: const Color(0xFFFF9800).withOpacity(0.1),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -90,7 +104,20 @@ class _WeeklyChallengeCardState extends State<WeeklyChallengeCard> {
                           color: Color(0xFF1A1A2E),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
+                      Text(
+                        remainingCount == 0
+                            ? 'All goals completed! 🎉'
+                            : 'Complete $remainingCount more goal${remainingCount == 1 ? '' : 's'} this week',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: remainingCount == 0
+                              ? appColors.green
+                              : const Color(0xFFFF9800),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(

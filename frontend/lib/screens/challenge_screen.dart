@@ -29,6 +29,24 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
          _exitChallenge();
       }
     };
+    
+    // NEW: Handle when partner leaves/cancels the challenge
+    _socketService.onPartnerLeft = () {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Your partner left the challenge')),
+        );
+        _exitChallenge();
+      }
+    };
+  }
+
+  @override
+  void dispose() {
+    // Clear our specific listeners
+    _socketService.onChallengeFinished = null;
+    _socketService.onPartnerLeft = null;
+    super.dispose();
   }
   
   void _exitChallenge() {
@@ -36,10 +54,16 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
       Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  // NEW: Cancel and notify partner
+  void _cancelChallenge() {
+    if (widget.roomId.isNotEmpty) {
+      _socketService.leaveChallenge(widget.roomId);
+    }
+    _exitChallenge();
+  }
+
   void _finishChallenge() {
-    // In a real app we might want both to click done? 
-    // Or just one ends it for both. The prompt implies "When 'Done' is clicked, the session is marked as complete."
-    // Let's assume one click finishes it for the room.
+    // When 'Done' is clicked, the session is marked as complete for both users
     if (widget.roomId.isNotEmpty) {
       _socketService.finishChallenge(widget.roomId);
     } else {
@@ -58,15 +82,41 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Photos
+              // Photos with enhanced visibility
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _buildAvatar(widget.myPhotoUrl),
-                  const SizedBox(width: 20),
-                  const Text("VS", style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.grey)),
-                  const SizedBox(width: 20),
-                  _buildAvatar(widget.otherPhotoUrl),
+                  _buildAvatar(widget.myPhotoUrl, const Color(0xFF6366F1)), // Indigo
+                  const SizedBox(width: 24),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF6366F1).withOpacity(0.4),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Text(
+                      "VS",
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 2,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  _buildAvatar(widget.otherPhotoUrl, const Color(0xFFEC4899)), // Pink
                 ],
               ),
               const SizedBox(height: 40),
@@ -88,7 +138,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                   Expanded(
                     child: SecondaryButton(
                       text: "Cancel",
-                      onPressed: _exitChallenge, // Just leave locally? Or cancel session?
+                      onPressed: _cancelChallenge, // Notify partner and leave
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -107,13 +157,20 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     );
   }
 
-  Widget _buildAvatar(String url) {
+  Widget _buildAvatar(String url, Color borderColor) {
     return Container(
       width: 100,
       height: 100,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.green, width: 4),
+        border: Border.all(color: borderColor, width: 4),
+        boxShadow: [
+          BoxShadow(
+            color: borderColor.withOpacity(0.4),
+            blurRadius: 16,
+            spreadRadius: 2,
+          ),
+        ],
         image: DecorationImage(
           image: NetworkImage(url),
           fit: BoxFit.cover,

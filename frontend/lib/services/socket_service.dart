@@ -19,6 +19,10 @@ class SocketService {
   Function(dynamic)? onStartVerification;
   Function(dynamic)? onReceivePhoto;
   Function()? onChallengeFinished;
+  // NEW: Cancel request callback (when requester cancels their pending request)
+  Function(dynamic)? onRequestCancelled;
+  // NEW: Partner left callback (when partner leaves challenge/camera screen)
+  Function()? onPartnerLeft;
 
   SocketService._internal();
 
@@ -72,6 +76,10 @@ class SocketService {
     _socket!.on('start_verification', (data) => onStartVerification?.call(data));
     _socket!.on('receive_photo', (data) => onReceivePhoto?.call(data));
     _socket!.on('challenge_finished', (_) => onChallengeFinished?.call());
+    // NEW: Listen for request cancelled (when the other user cancels their connection request)
+    _socket!.on('request_cancelled', (data) => onRequestCancelled?.call(data));
+    // NEW: Listen for partner left (when partner leaves challenge/camera screen)
+    _socket!.on('partner_left', (_) => onPartnerLeft?.call());
 
     _initialized = true;
   }
@@ -91,6 +99,12 @@ class SocketService {
     _socket!.emit('request_connection', targetUserId);
   }
 
+  // NEW: Cancel a pending connection request
+  void cancelRequest(String targetUserId) {
+    if (_socket == null) return;
+    _socket!.emit('cancel_request', targetUserId);
+  }
+
   void respondConnection(String toUserId, bool accepted) {
     if (_socket == null) return;
     _socket!.emit('respond_connection', {'toUserId': toUserId, 'accepted': accepted});
@@ -106,6 +120,12 @@ class SocketService {
     _socket!.emit('finish_challenge', {'roomId': roomId});
   }
 
+  // NEW: Leave a challenge (notify partner and clean up)
+  void leaveChallenge(String roomId) {
+    if (_socket == null) return;
+    _socket!.emit('leave_challenge', {'roomId': roomId});
+  }
+
   /// Clears all callbacks without disconnecting the socket
   void clearListeners() {
     onUserJoined = null;
@@ -117,6 +137,8 @@ class SocketService {
     onStartVerification = null;
     onReceivePhoto = null;
     onChallengeFinished = null;
+    onRequestCancelled = null;
+    onPartnerLeft = null;
   }
 
   /// Fully disconnects and disposes the socket

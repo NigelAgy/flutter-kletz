@@ -19,6 +19,8 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
   final SocketService _socketService = SocketService();
   List<MapUser> _onlineUsers = [];
   bool _isWaiting = false;
+  // NEW: Track who we're trying to connect to (for cancel functionality)
+  String? _pendingConnectionUserId;
 
   @override
   void initState() {
@@ -37,9 +39,13 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
     // Setup listeners
     _socketService.onUserJoined = (data) {
       if (data['id'] == userState.user!.id) return;
-      setState(() {
-        _onlineUsers.add(_mapUserFromData(data));
-      });
+      // Prevent duplicates by checking if user already exists
+      final exists = _onlineUsers.any((u) => u.id == data['id']);
+      if (!exists) {
+        setState(() {
+          _onlineUsers.add(_mapUserFromData(data));
+        });
+      }
     };
 
     _socketService.onExistingUsers = (data) {
@@ -78,7 +84,10 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
     _socketService.onConnectionResponse = (data) {
       if (_isWaiting) {
         Navigator.of(context, rootNavigator: true).pop(); // Close waiting dialog
-        setState(() => _isWaiting = false);
+        setState(() {
+          _isWaiting = false;
+          _pendingConnectionUserId = null;
+        });
         
         if (data['accepted'] != true) {
            ScaffoldMessenger.of(context).showSnackBar(
@@ -88,9 +97,25 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
       }
     };
 
+    // NEW: Handle when the other user cancels their request to us
+    _socketService.onRequestCancelled = (data) {
+      // Close any open connection request dialog if the requester cancelled
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Connection request was cancelled.')),
+        );
+      }
+    };
+
     _socketService.onStartVerification = (data) {
       // Navigate to Camera Screen
       final roomId = data['roomId'] as String;
+      // Clear pending state before navigating
+      setState(() {
+        _isWaiting = false;
+        _pendingConnectionUserId = null;
+      });
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => CameraVerifyScreen(roomId: roomId)),
@@ -120,8 +145,13 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
   }
 
   void _handleConnect(MapUser user) {
+    // Prevent double-clicking
+    if (_isWaiting) return;
+    
+    _pendingConnectionUserId = user.id;
     _socketService.requestConnection(user.id);
     setState(() => _isWaiting = true);
+    
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -141,8 +171,15 @@ class _OtherUsersScreenState extends State<OtherUsersScreen> {
             SecondaryButton(
               text: "Stop connection",
               onPressed: () {
+                // NEW: Cancel the request on the backend
+                if (_pendingConnectionUserId != null) {
+                  _socketService.cancelRequest(_pendingConnectionUserId!);
+                }
                 Navigator.of(dialogContext).pop();
-                setState(() => _isWaiting = false);
+                setState(() {
+                  _isWaiting = false;
+                  _pendingConnectionUserId = null;
+                });
               },
             ),
           ],
