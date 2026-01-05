@@ -15,8 +15,7 @@ class ChallengeScreen extends StatefulWidget {
     super.key,
     required this.myPhotoUrl,
     required this.otherPhotoUrl,
-    this.roomId =
-        '', // Optional for now if we track it in service, but better explicit
+    this.roomId = '',
     this.challenge, // Optional challenge data
   });
 
@@ -28,32 +27,39 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
   final SocketService _socketService = SocketService();
   bool _showCelebration = false;
   int? _earnedPoints;
+  bool _pointsCredited = false; // Prevent double-crediting
 
   @override
   void initState() {
     super.initState();
     _socketService.onChallengeFinished = (data) {
       if (mounted) {
-        // Extract points if available
+        debugPrint("🎉 Challenge Finished Event Received: $data");
+        
+        // Extract points robustly
         int? points;
         if (data != null && data['points'] != null) {
           points = int.tryParse(data['points'].toString());
         }
         
+        debugPrint("💰 Parsed Points: $points | Existing Earned: $_earnedPoints");
         
         setState(() {
-          _earnedPoints = points;
+          // Always update points if we have a valid value (or even if null, though usually we want non-null)
+          if (points != null) {
+             _earnedPoints = points;
+          }
+          _showCelebration = true;
         });
 
-        // Optimistically update points locally
-        if (points != null && points > 0) {
+        // Optimistically update points locally - ONLY ONCE
+        if (points != null && points > 0 && !_pointsCredited) {
+          debugPrint("✅ Crediting $points points to user state");
+          _pointsCredited = true;
           Provider.of<UserState>(context, listen: false).addPoints(points);
+          // Refresh global user state (so points update in profile)
+          Provider.of<UserState>(context, listen: false).refreshUser();
         }
-        
-        // Refresh global user state (so points update in profile)
-        Provider.of<UserState>(context, listen: false).refreshUser();
-
-        _startCelebration();
       }
     };
 

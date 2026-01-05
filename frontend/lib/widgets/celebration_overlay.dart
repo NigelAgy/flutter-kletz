@@ -88,6 +88,35 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
     });
   }
 
+  @override
+  void didUpdateWidget(CelebrationOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // If points were null/0 and now we have points, start the points animation
+    // Or if points merely changed to a higher value
+    int oldPoints = oldWidget.points ?? 0;
+    int newPoints = widget.points ?? 0;
+
+    if (newPoints > oldPoints) {
+       // Update the tween end value effectively by recreating the animation
+       // We can't easily change Tween end, but we can animate from current value?
+       // For simplicity, just reset to 0 -> newPoints
+       
+       _pointsCountAnimation = IntTween(begin: 0, end: newPoints).animate(
+        CurvedAnimation(
+          parent: _pointsController,
+          curve: const Interval(0.2, 1.0, curve: Curves.easeOutExpo),
+        ),
+      );
+      
+      // Reset controller to allow forward() again if it was completed
+      if (_pointsController.isCompleted) {
+        _pointsController.reset();
+      }
+      
+      _startPointsAnimation();
+    }
+  }
+
   void _startCelebration() async {
     // 1. Start Confetti
     _confettiControllerLeft.play();
@@ -95,19 +124,30 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
 
     // 2. Animate Text in after a slight delay
     await Future.delayed(const Duration(milliseconds: 300));
-    _textController.forward();
+    if (mounted) _textController.forward();
 
     // 3. Animate Points after text lands
-    if (widget.points != null && widget.points! > 0) {
-      await Future.delayed(const Duration(milliseconds: 500));
-      _pointsController.forward();
-    }
+    _startPointsAnimation();
 
     // 4. Wait for the whole sequence to finish
     await Future.delayed(const Duration(seconds: 5));
     
     // 5. Callback to finish
-    widget.onFinished();
+    if (mounted) widget.onFinished();
+  }
+
+  void _startPointsAnimation() async {
+    if (widget.points != null && widget.points! > 0) {
+      // Small delay if coming from main sequence, or immediate if update
+      // We check if text is completed to decide if we need a delay 
+      // (to sync with "CHALLENGE COMPLETE" appearance)
+      if (!_textController.isCompleted) {
+         await Future.delayed(const Duration(milliseconds: 500));
+      }
+      if (mounted) {
+        _pointsController.forward();
+      }
+    }
   }
 
   @override
@@ -241,6 +281,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                 ),
                 
                 // Points Group (Separate Animation)
+                // Always render if points > 0, to handle updates
                 if (widget.points != null && widget.points! > 0) ...[
                   const SizedBox(height: 24),
                   AnimatedBuilder(
