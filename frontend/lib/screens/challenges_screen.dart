@@ -11,7 +11,7 @@ import '../generated/l10n.dart';
 
 class ChallengesScreen extends StatefulWidget {
   @override
-  _ChallengesScreenState createState() => _ChallengesScreenState();
+  State<ChallengesScreen> createState() => _ChallengesScreenState();
 }
 
 class _ChallengesScreenState extends State<ChallengesScreen> {

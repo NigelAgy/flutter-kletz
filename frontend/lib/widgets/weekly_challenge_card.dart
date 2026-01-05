@@ -20,7 +20,7 @@ class WeeklyChallengeCard extends StatefulWidget {
   });
 
   @override
-  _WeeklyChallengeCardState createState() => _WeeklyChallengeCardState();
+  State<WeeklyChallengeCard> createState() => _WeeklyChallengeCardState();
 }
 
 class _WeeklyChallengeCardState extends State<WeeklyChallengeCard>

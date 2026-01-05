@@ -111,7 +111,9 @@ class _GpsScreenState extends State<GpsScreen> {
 
       final position =
           await Geolocator.getCurrentPosition(
-            desiredAccuracy: LocationAccuracy.high,
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+            ),
           ).timeout(
             const Duration(seconds: 10),
             onTimeout: () {
