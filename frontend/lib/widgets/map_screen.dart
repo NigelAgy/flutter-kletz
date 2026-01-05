@@ -7,12 +7,14 @@ class MapUser {
   final String name;
   final LatLng position;
   final String? photoUrl;
+  final DateTime? lastSeen;
 
   MapUser({
     required this.id,
     required this.name,
     required this.position,
     this.photoUrl,
+    this.lastSeen,
   });
 }
 

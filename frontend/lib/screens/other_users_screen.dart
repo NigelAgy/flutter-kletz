@@ -32,6 +32,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   final SocketService _socketService = SocketService();
   bool _joinedMap = false;
   Timer? _locationTimer;
+  Timer? _cleanupTimer;
   // Track last known location to avoid redundant updates
   double? _lastLat;
   double? _lastLon;
@@ -65,8 +66,18 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
       _broadcastLocation();
     });
 
+    // Start cleanup timer to remove stale users (ghosts)
+    _cleanupTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (!mounted) return;
+      setState(() {
+        final now = DateTime.now();
+        // Remove users not seen in 10 seconds (5x update rate)
+        _onlineUsers.removeWhere((u) =>
+             u.lastSeen != null && now.difference(u.lastSeen!).inSeconds > 10);
+      });
+    });
+
     // Initialize socket listeners immediately
-    // use addPostFrameCallback to safely access context for UserState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initSocketListeners();
     });
@@ -119,6 +130,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
               data['coords']['lng'].toDouble(),
             ),
             photoUrl: oldUser.photoUrl,
+            lastSeen: DateTime.now(),
           );
         }
       });
@@ -184,22 +196,12 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   void _updateSocketState(UserState userState) {
     if (userState.user == null) return;
     
-    // Handle Joining / Leaving Map based on toggle
-    if (!userState.isSharingLocation) {
-      if (_joinedMap) {
-        _socketService.leaveMap();
-        _joinedMap = false;
-        _lastLat = null;
-        _lastLon = null;
-      }
-      return;
-    }
-
     final lat = userState.lat;
     final lon = userState.lon;
 
     if (lat != null && lon != null) {
-      // If we should be on the map but aren't yet, join
+      // Always join map to listen, even if hidden
+      // We control visibility by choosing whether to BROADCAST location updates
       if (!_joinedMap) {
         _socketService.joinMap(
           userState.user!.id,
@@ -211,7 +213,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
         _lastLat = lat;
         _lastLon = lon;
       }
-      // Note: Updates are now handled by _locationTimer
+      // Note: Updates are now handled by _locationTimer which checks isSharingLocation
     }
   }
 
@@ -255,6 +257,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
         (data['coords']['lng'] as num).toDouble(),
       ),
       photoUrl: data['photoUrl'],
+      lastSeen: DateTime.now(),
     );
   }
 
@@ -319,6 +322,7 @@ class _OtherUsersScreenState extends State<OtherUsersScreen>
   @override
   void dispose() {
     _locationTimer?.cancel();
+    _cleanupTimer?.cancel();
     _pulseController.dispose();
     _floatController.dispose();
     _socketService.clearListeners();
