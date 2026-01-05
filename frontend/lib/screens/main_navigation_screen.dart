@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/profile_screen.dart';
 import 'package:frontend/styles/colors.dart';

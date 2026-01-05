@@ -1,11 +1,11 @@
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:frontend/config/app_config.dart';
 
 class SocketService {
   static final SocketService _instance = SocketService._internal();
   factory SocketService() => _instance;
 
-  IO.Socket? _socket;
+  io.Socket? _socket;
   bool _initialized = false;
 
   // Callbacks
@@ -25,7 +25,7 @@ class SocketService {
 
   SocketService._internal();
 
-  IO.Socket get socket {
+  io.Socket get socket {
     if (_socket == null) {
       throw Exception('Socket not initialized. Call init() first.');
     }
@@ -41,7 +41,7 @@ class SocketService {
     // Strip /api if present to get root URL
     final String socketUrl = baseUrl.replaceAll('/api', '');
 
-    _socket = IO.io(socketUrl, IO.OptionBuilder()
+    _socket = io.io(socketUrl, io.OptionBuilder()
         .setTransports(['websocket'])
         .disableAutoConnect()
         .build());
